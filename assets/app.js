@@ -263,9 +263,12 @@ if (scaleBox) {
     const w = await boot();
     started = true;
     state.i = i; setNow(i);
-    w.skip(i);
-    if (pos) setTimeout(() => w.seekTo(pos), 400);
-    w.play();
+    w.getCurrentSoundIndex((cur) => {
+      // skip() to the song that's already loaded restarts it and can leave it paused, so only skip when changing songs
+      if (cur !== i) w.skip(i);
+      if (pos) setTimeout(() => w.seekTo(pos), 400);
+      w.play();
+    });
   };
   let started = false;
   const toggle = async () => {
