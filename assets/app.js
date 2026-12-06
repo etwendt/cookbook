@@ -261,19 +261,30 @@ if (scaleBox) {
 
   const playTrack = async (i, pos = 0) => {
     const w = await boot();
+    started = true;
     state.i = i; setNow(i);
     w.skip(i);
     if (pos) setTimeout(() => w.seekTo(pos), 400);
     w.play();
   };
+  let started = false;
   const toggle = async () => {
     const w = await boot();
     if (playing) return w.pause();
-    w.getCurrentSoundIndex((i) => {
-      if (i !== state.i) playTrack(state.i, state.pos);
-      else w.play();
-    });
+    if (!started) { started = true; return playTrack(state.i, state.pos); }
+    w.play();
   };
+  // Warm up the player early so the first tap starts the music right away.
+  const warm = () => boot();
+  document.querySelectorAll('[data-play], .tracklist button, .knob').forEach((b) => {
+    b.addEventListener('pointerenter', warm, { once: true });
+    b.addEventListener('touchstart', warm, { once: true, passive: true });
+  });
+  const radioSection = document.getElementById('radio');
+  if (radioSection && 'IntersectionObserver' in window) {
+    const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { warm(); ob.disconnect(); } }, { rootMargin: '300px' });
+    ob.observe(radioSection);
+  }
   const step = async (d) => {
     const n = (state.i + d + tracks.length) % tracks.length;
     state.pos = 0; save({ pos: 0 });
@@ -295,6 +306,7 @@ if (scaleBox) {
     dock.hidden = false;
     dock.classList.add('needs-tap');
     boot().then((w) => {
+      started = true;
       w.skip(state.i);
       setTimeout(() => { w.seekTo(state.pos || 0); w.play(); }, 500);
       // If the browser blocks it, the dock pulses until tapped.
