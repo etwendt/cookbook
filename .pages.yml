@@ -1,0 +1,111 @@
+# Pages CMS: edit recipes at https://app.pagescms.org
+media:
+  input: images
+  output: /images
+
+content:
+  - name: recipes
+    label: 1. Recipes
+    type: collection
+    path: content/recipes
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [title, category]
+      primary: title
+      sort: [title]
+    fields:
+      - name: title
+        label: Recipe name
+        type: string
+        required: true
+        description: The big title on the recipe card and on the home page. The web address comes from this when the recipe is first saved.
+      - name: category
+        label: Category
+        type: select
+        required: true
+        description: Which filter button the recipe shows under on the home page.
+        options:
+          values: [Breakfast, Breads, Main Dishes, Sides, Soups, Salads, Desserts, Snacks, Drinks, Canning, Holidays, Other]
+      - name: from
+        label: From the kitchen of
+        type: string
+        default: Loretta Wendt
+        description: Shown in handwriting under the title. Leave as Loretta Wendt unless it's someone else's recipe.
+      - name: source
+        label: Where it came from
+        type: string
+        description: Small italic line under the title, like "Emailed to Eric on January 23, 2008". Optional.
+      - name: sections
+        label: Recipe parts
+        type: object
+        list: true
+        description: Most recipes have one part with no name. Add a second part for things like a frosting that goes with a cake.
+        fields:
+          - name: name
+            label: Part name
+            type: string
+            description: Leave blank for a single-part recipe. Use names like Cake or Frosting when there's more than one.
+          - name: ingredients
+            label: Ingredients
+            type: string
+            list: true
+            description: One ingredient per line. These become the checkboxes.
+          - name: steps
+            label: Directions
+            type: text
+            list: true
+            description: One step per item. These become the numbered steps. Accepts **bold** and [links](https://example.com).
+      - name: notes
+        label: Notes
+        type: text
+        description: Yellow handwritten note at the bottom of the recipe card. Good for substitutions or family memories. Optional.
+      - name: originals
+        label: Photos of the original recipe
+        type: object
+        list: true
+        description: Pictures of her handwriting, cards, or emails. They show under "In Her Words." Keep uploads small (under 1 MB).
+        fields:
+          - name: image
+            label: Photo
+            type: image
+          - name: caption
+            label: Caption
+            type: string
+            description: Handwritten line under the photo, like "Her recipe card".
+
+  - name: site
+    label: 2. Home page
+    type: file
+    path: content/site.json
+    format: json
+    fields:
+      - name: siteTitle
+        label: Site name
+        type: string
+        description: Shown in the top bar, the big home page title, and browser tabs.
+      - name: tagline
+        label: Tagline
+        type: string
+        description: Small red line above the big home page title.
+      - name: intro
+        label: Intro paragraph
+        type: text
+        description: The paragraph under the big title on the home page. Accepts **bold** and [links](https://example.com).
+      - name: photos
+        label: Loretta Through the Years photos
+        type: object
+        list: true
+        description: The photo wall on the home page, in the order shown. Keep uploads small (under 1 MB).
+        fields:
+          - name: image
+            label: Photo
+            type: image
+          - name: caption
+            label: Caption
+            type: string
+            description: Optional handwritten line under the photo.
+      - name: footerNote
+        label: Footer note
+        type: string
+        description: Handwritten line at the very bottom of every page.

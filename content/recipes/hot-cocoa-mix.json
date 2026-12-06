@@ -1,0 +1,27 @@
+{
+  "title": "Hot Cocoa Mix",
+  "category": "Drinks",
+  "from": "Loretta Wendt",
+  "source": "",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 (32 oz.) Nestle Quick",
+        "1 (16 oz.) Coffee Mate creamer",
+        "1 (8 qt.) powdered milk",
+        "1 1/2 cups powdered sugar"
+      ],
+      "steps": [
+        "Preparation: 1/4 to 2/3 to one mug of hot water."
+      ]
+    }
+  ],
+  "notes": "",
+  "originals": [
+    {
+      "image": "/images/recipes/hot-cocoa-card.jpg",
+      "caption": "Her printed recipe card"
+    }
+  ]
+}

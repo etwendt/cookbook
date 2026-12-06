@@ -1,0 +1,43 @@
+{
+  "title": "Chocolate Cake with Chocolate Frosting",
+  "category": "Desserts",
+  "from": "Loretta Wendt",
+  "source": "",
+  "sections": [
+    {
+      "name": "Cake",
+      "ingredients": [
+        "2 cups sugar",
+        "3 cups flour",
+        "6 tablespoons cocoa powder",
+        "2 teaspoons baking soda",
+        "1 teaspoon salt",
+        "2 cups water",
+        "3/4 cup oil",
+        "2 tablespoons vinegar",
+        "1 tablespoon vanilla"
+      ],
+      "steps": [
+        "Grease and flour 9x13 pan.",
+        "Bake at 350 for 35 to 40 minutes (18 to 20 minutes for cupcakes)."
+      ]
+    },
+    {
+      "name": "Frosting",
+      "ingredients": [
+        "3/4 cup margarine",
+        "2 tablespoons milk",
+        "2 tablespoons cocoa powder",
+        "3 cups powdered sugar",
+        "1 teaspoon vanilla"
+      ],
+      "steps": [
+        "Melt in pan until dissolved.",
+        "Remove from heat.",
+        "Stir in powdered sugar and vanilla."
+      ]
+    }
+  ],
+  "notes": "The frosting is made for this cake.",
+  "originals": []
+}

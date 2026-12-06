@@ -1,0 +1,279 @@
+// Builds the static site into dist/ from content/*.json. No dependencies.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.dirname(new URL(import.meta.url).pathname);
+const DIST = path.join(ROOT, 'dist');
+const SITE_URL = 'https://cookbook.ericwendt.com';
+const CATEGORY_ORDER = ['Breakfast', 'Breads', 'Main Dishes', 'Sides', 'Soups', 'Salads', 'Desserts', 'Snacks', 'Drinks', 'Canning', 'Holidays', 'Other'];
+
+const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const site = read('content/site.json');
+const hen = fs.readFileSync(path.join(ROOT, 'assets/hen.svg'), 'utf8');
+
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Keep the last two words together so headings and paragraphs never end on an orphan.
+// (Skipped when the last two words are too long to fit together on a phone.)
+const widont = (s = '') => esc(s).replace(/(\S+)\s+(\S+)\s*$/, (m, a, b) => (a.length + b.length <= 16 ? `${a}&nbsp;${b}` : `${a} ${b}`));
+// Inline formatting for editors: **bold** and [text](url). Off-site links open in a new tab.
+const inline = (s = '') => widont(s)
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[(.+?)\]\((.+?)\)/g, (m, t, u) => {
+    const ext = /^https?:\/\//.test(u) && !u.startsWith(SITE_URL);
+    return `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
+  });
+const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const recipes = fs.readdirSync(path.join(ROOT, 'content/recipes'))
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => ({ slug: f.replace(/\.json$/, ''), ...read(`content/recipes/${f}`) }))
+  .map((r) => ({ ...r, sections: (r.sections || []).filter((s) => (s.ingredients || []).length || (s.steps || []).length), originals: (r.originals || []).filter((o) => o && o.image), category: r.category || 'Other' }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+
+const categories = [...new Set(recipes.map((r) => r.category))]
+  .sort((a, b) => (CATEGORY_ORDER.indexOf(a) + 99) % 99 - (CATEGORY_ORDER.indexOf(b) + 99) % 99 || a.localeCompare(b));
+
+// Read a JPEG's pixel size so photos get width/height and landscape shots get more room.
+const jpegSize = (src) => {
+  try {
+    const b = fs.readFileSync(path.join(ROOT, src.replace(/^\//, '')));
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  } catch (e) {}
+  return null;
+};
+const dims = (src) => { const d = jpegSize(src); return d ? ` width="${d.w}" height="${d.h}"` : ''; };
+const isWide = (src) => { const d = jpegSize(src); return d && d.w > d.h * 1.15; };
+
+const icons = {
+  Desserts: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 28h36l-3 10H9z" fill="#d9a441" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 28c2-10 10-16 18-16s16 6 18 16z" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22l4 3M22 18l2 4M30 20l-2 4M36 24l-4 2" stroke="#b5532a" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  Breads: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="17" ry="9" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><path d="M8 26c0-8 7-13 16-13s16 5 16 13" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5"/><path d="M15 20c3 2 5 2 8 0M25 19c3 2 5 2 8 0" stroke="#b5532a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  Drinks: '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="steam" d="M18 6c-3 3 3 5 0 8M26 6c-3 3 3 5 0 8" stroke="#8a5a1c" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M9 18h26v14a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8z" fill="#b5532a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 22h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#3b2614" stroke-width="2.5"/><path d="M13 24h18" stroke="#f6ecd6" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+  default: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="27" rx="12" ry="15" fill="#fbf5e6" stroke="#3b2614" stroke-width="2.5"/><ellipse cx="20" cy="22" rx="3" ry="5" fill="#fff" opacity=".8"/></svg>',
+};
+const icon = (c) => icons[c] || icons.default;
+
+const fonts = '<link rel="preload" href="/assets/fonts/rye-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css">';
+
+const head = ({ title, description, url, image }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${SITE_URL}${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${SITE_URL}${url}">
+<meta property="og:image" content="${SITE_URL}${image || '/images/loretta/birthday-cake.jpg'}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3b2614">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+${fonts}
+<link rel="stylesheet" href="/assets/styles.css?v=${Date.now()}">
+</head>`;
+
+const header = (home) => `
+<header class="topbar">
+  <div class="gingham" aria-hidden="true"></div>
+  <nav class="nav wrap">
+    <a class="brand" href="/"><span class="brand-hen" aria-hidden="true">${hen}</span><span>${esc(site.siteTitle)}</span></a>
+    <div class="nav-links">
+      <a href="/#recipes">Recipes</a>
+      <a href="/#loretta">About Loretta</a>
+    </div>
+  </nav>
+</header>`;
+
+const footer = () => `
+<footer class="footer">
+  <div class="gingham" aria-hidden="true"></div>
+  <div class="wrap footer-inner">
+    <div class="footer-hen" aria-hidden="true">${hen}</div>
+    <p class="footer-note">${widont(site.footerNote)}</p>
+    <p class="footer-small">${esc(site.siteTitle)} &middot; ${esc(site.tagline)}</p>
+  </div>
+</footer>
+<script src="/assets/app.js?v=${Date.now()}" defer></script>
+</body>
+</html>`;
+
+const ingredientCount = (r) => r.sections.reduce((n, s) => n + (s.ingredients || []).length, 0);
+
+const card = (r, i) => {
+  const parts = r.sections.map((s) => s.name).filter(Boolean);
+  const search = [r.title, r.category, ...r.sections.flatMap((s) => s.ingredients || [])].join(' ').toLowerCase();
+  return `
+  <a class="recipe-card reveal" style="--tilt:${[-1.4, 1.1, -0.6, 1.6, -1.1, 0.7][i % 6]}deg" href="/recipes/${r.slug}/" data-category="${esc(r.category)}" data-search="${esc(search)}">
+    <span class="card-pin" aria-hidden="true"></span>
+    <span class="card-icon">${icon(r.category)}</span>
+    <span class="card-cat">${esc(r.category)}</span>
+    <h3>${widont(r.title)}</h3>
+    <span class="card-meta">${ingredientCount(r)} ingredients${parts.length > 1 ? ` &middot; ${parts.map(esc).join(' + ')}` : ''}</span>
+    <span class="card-from">from ${esc((r.from || 'Loretta').split(' ')[0])}’s kitchen</span>
+  </a>`;
+};
+
+const photos = (site.photos || []).filter((p) => p && p.image);
+const tilts = [-4, 3, -2, 5, -3, 2, -5, 3];
+
+const home = `${head({ title: `${site.siteTitle} | ${site.tagline}`, description: site.intro, url: '/' })}
+<body class="home">
+${header(true)}
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">${esc(site.tagline)}</p>
+        <h1 class="reveal"><span class="h1-small">Recipes from</span> ${esc(site.siteTitle)}</h1>
+        <p class="hero-intro reveal">${inline(site.intro)}</p>
+        <a class="btn reveal" href="#recipes">Open the recipe box</a>
+      </div>
+      <div class="hero-art reveal">
+        <figure class="polaroid hero-polaroid" style="--tilt:3deg">
+          <span class="tape" aria-hidden="true"></span>
+          <img src="/images/loretta/birthday-cake.jpg" alt="Loretta holding a birthday cake with her name on it" width="728" height="1000">
+        </figure>
+        <div class="hero-hen" aria-hidden="true">${hen}</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recipes" class="recipes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="reveal">The Recipe&nbsp;Box</h2>
+        <p class="reveal">${recipes.length} of her recipes so far. More coming as the family finds&nbsp;them.</p>
+      </div>
+      <div class="tools reveal">
+        <label class="search"><span class="sr">Search recipes</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <input id="q" type="search" placeholder="Search by name or ingredient" autocomplete="off">
+        </label>
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button class="chip is-on" data-cat="all">All</button>
+          ${categories.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card-grid" id="grid">
+        ${recipes.map(card).join('')}
+      </div>
+      <p class="empty" id="empty" hidden>Nothing in the box by that name yet. Try another&nbsp;ingredient.</p>
+    </div>
+  </section>
+
+  <section id="loretta" class="loretta">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="reveal">Loretta Through the&nbsp;Years</h2>
+      </div>
+      <div class="photo-wall">
+        ${photos.map((p, i) => `
+        <figure class="polaroid reveal${isWide(p.image) ? ' wide' : ''}" style="--tilt:${tilts[i % tilts.length]}deg">
+          <span class="tape" aria-hidden="true"></span>
+          <img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy"${dims(p.image)}>
+          ${p.caption ? `<figcaption>${widont(p.caption)}</figcaption>` : ''}
+        </figure>`).join('')}
+      </div>
+    </div>
+  </section>
+</main>
+${footer()}`;
+
+const recipePage = (r) => {
+  const sections = r.sections.map((s, si) => `
+    <div class="part reveal">
+      ${s.name ? `<h2 class="part-name"><span>${widont(s.name)}</span></h2>` : ''}
+      <div class="part-grid">
+        <div class="ingredients">
+          <h3>Ingredients</h3>
+          <ul>
+            ${(s.ingredients || []).map((ing, i) => `<li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span class="txt">${inline(ing)}</span></label></li>`).join('')}
+          </ul>
+        </div>
+        <div class="steps">
+          <h3>Directions</h3>
+          <ol>
+            ${(s.steps || []).map((st) => `<li tabindex="0">${inline(st)}</li>`).join('')}
+          </ol>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Recipe', name: r.title,
+    author: { '@type': 'Person', name: r.from || 'Loretta Wendt' },
+    recipeCategory: r.category,
+    recipeIngredient: r.sections.flatMap((s) => s.ingredients || []),
+    recipeInstructions: r.sections.flatMap((s) => (s.steps || []).map((t) => ({ '@type': 'HowToStep', text: (s.name ? `${s.name}: ` : '') + t }))),
+    ...(r.originals[0] ? { image: SITE_URL + r.originals[0].image } : {}),
+  };
+
+  return `${head({ title: `${r.title} | ${site.siteTitle}`, description: `${r.from || 'Loretta Wendt'}’s ${r.title.toLowerCase()} recipe, from the Wendt family cookbook.`, url: `/recipes/${r.slug}/`, image: r.originals[0]?.image })}
+<body class="recipe">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+${header(false)}
+<main class="wrap recipe-main">
+  <a class="back" href="/#recipes">&larr; Back to the recipe box</a>
+  <article class="recipe-card-big">
+    <div class="rc-head">
+      <span class="rc-icon">${icon(r.category)}</span>
+      <div>
+        <p class="eyebrow">${esc(r.category)}</p>
+        <h1>${widont(r.title)}</h1>
+        <p class="rc-from">From the kitchen of ${widont(r.from || 'Loretta Wendt')}</p>
+        ${r.source ? `<p class="rc-source">${inline(r.source)}</p>` : ''}
+      </div>
+      <div class="rc-tools">
+        <button class="tool" id="wake" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Keep screen on</span>
+        </button>
+        <button class="tool" onclick="window.print()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>Print</span>
+        </button>
+      </div>
+    </div>
+    ${sections}
+    ${r.notes ? `<aside class="notes reveal"><h3>Notes</h3><p>${inline(r.notes)}</p></aside>` : ''}
+  </article>
+  ${r.originals.length ? `
+  <section class="originals">
+    <h2 class="reveal">In Her&nbsp;Words</h2>
+    <div class="originals-grid">
+      ${r.originals.map((o, i) => `
+      <figure class="polaroid reveal" style="--tilt:${i % 2 ? 2 : -2}deg">
+        <span class="tape" aria-hidden="true"></span>
+        <a href="${esc(o.image)}" target="_blank" rel="noopener"><img src="${esc(o.image)}" alt="${esc(o.caption || 'Original recipe')}" loading="lazy"${dims(o.image)}></a>
+        ${o.caption ? `<figcaption>${widont(o.caption)}</figcaption>` : ''}
+      </figure>`).join('')}
+    </div>
+  </section>` : ''}
+</main>
+${footer()}`;
+};
+
+// ---- write output ----
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+fs.cpSync(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
+fs.cpSync(path.join(ROOT, 'images'), path.join(DIST, 'images'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'index.html'), home);
+for (const r of recipes) {
+  const dir = path.join(DIST, 'recipes', r.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), recipePage(r));
+}
+fs.writeFileSync(path.join(DIST, '404.html'), `${head({ title: `Not found | ${site.siteTitle}`, description: site.intro, url: '/404' })}
+<body class="recipe">${header(false)}<main class="wrap recipe-main notfound"><div class="nf-hen" aria-hidden="true">${hen}</div><h1>This hen came up&nbsp;empty.</h1><p>That page isn’t in the recipe box.</p><a class="btn" href="/#recipes">Back to the recipes</a></main>${footer()}`);
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc></url>${recipes.map((r) => `<url><loc>${SITE_URL}/recipes/${r.slug}/</loc></url>`).join('')}</urlset>`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+console.log(`Built ${recipes.length} recipes into dist/`);

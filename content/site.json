@@ -1,0 +1,40 @@
+{
+  "siteTitle": "Loretta’s Kitchen",
+  "tagline": "The Wendt family cookbook",
+  "intro": "Our mom, Loretta Wendt, fed a whole family out of her kitchen. Since she passed in 2016, we’ve all been hunting for her recipes. This is where we keep them, so her kids, grandkids, and anyone else who wants a good biscuit can find them.",
+  "photos": [
+    {
+      "image": "/images/loretta/school-portrait.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/cat-eye-glasses.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/striped-shirt.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/curlers-and-coffee.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/birthday-cake.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/red-sweater.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/yellow-corsage.jpg",
+      "caption": ""
+    },
+    {
+      "image": "/images/loretta/green-cardigan.jpg",
+      "caption": ""
+    }
+  ],
+  "footerNote": "She loved chickens. She did not love chicken feet. You won’t find any here."
+}
