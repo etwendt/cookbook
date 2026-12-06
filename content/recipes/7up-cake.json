@@ -1,0 +1,34 @@
+{
+  "title": "7Up Cake",
+  "category": "Desserts",
+  "from": "Loretta Wendt",
+  "source": "Found by Eric",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 1/2 cups butter",
+        "3 cups sugar",
+        "5 eggs",
+        "3 cups flour",
+        "2 tablespoons lemon extract",
+        "3/4 cup 7Up"
+      ],
+      "steps": [
+        "Mix sugar and butter till light and fluffy.",
+        "Add eggs one at a time. Beat well.",
+        "Add flour.",
+        "Beat in lemon extract and 7Up.",
+        "Grease and flour bundt pan.",
+        "Bake at 325° for 1 hour to 1 hour and 15 minutes."
+      ]
+    }
+  ],
+  "notes": "",
+  "originals": [
+    {
+      "image": "/images/recipes/7up-cake-card.jpg",
+      "caption": "The recipe card"
+    }
+  ]
+}

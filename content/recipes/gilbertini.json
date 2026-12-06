@@ -1,0 +1,46 @@
+{
+  "title": "Gilbertini",
+  "category": "Main Dishes",
+  "from": "Loretta Wendt",
+  "source": "Found by Eric",
+  "sections": [
+    {
+      "name": "White Sauce",
+      "ingredients": [
+        "1/4 cup margarine",
+        "1/4 cup flour",
+        "garlic",
+        "2 cups milk",
+        "3/4 teaspoon salt",
+        "dash of pepper"
+      ],
+      "steps": [
+        "Cook the garlic in the margarine for about a minute.",
+        "Stir in the flour to make a smooth paste.",
+        "Pour in the milk. Cook and stir until thickened, then add the salt and pepper."
+      ]
+    },
+    {
+      "name": "Casserole",
+      "ingredients": [
+        "1 lb. Italian sausage",
+        "8 to 10 oz. pasta (penne works)",
+        "2 cups shredded mozzarella cheese"
+      ],
+      "steps": [
+        "Brown the Italian sausage, breaking it up as it cooks. Drain.",
+        "Cook the pasta and drain.",
+        "Mix the sauce, sausage, and pasta together.",
+        "Pour into a greased casserole dish and cover with mozzarella.",
+        "Bake at 375° for about 20 minutes, until bubbly."
+      ]
+    }
+  ],
+  "notes": "Her card only lists the sauce: 1/4 cup margarine, 1/4 cup flour, garlic, and 2 cups milk. The rest comes from how Eric remembers it (Italian sausage, the white sauce, pasta, mozzarella on top, baked) and a published Gilbertini that uses the same sauce. She may have used a different noodle. Eric uses penne. If you remember which pasta she used, let Eric know.",
+  "originals": [
+    {
+      "image": "/images/recipes/gilbertini-card.jpg",
+      "caption": "Her recipe card"
+    }
+  ]
+}

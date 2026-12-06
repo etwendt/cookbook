@@ -1,0 +1,32 @@
+{
+  "title": "Cornbread",
+  "category": "Breads",
+  "from": "Loretta Wendt",
+  "source": "Found by Eric",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 cup flour",
+        "1 cup cornmeal",
+        "1/4 cup sugar",
+        "4 teaspoons baking powder",
+        "3/4 teaspoon salt",
+        "2 eggs",
+        "1 cup milk",
+        "1/4 cup oil",
+        "1/4 cup honey"
+      ],
+      "steps": [
+        "Bake at 425° for 20 to 25 minutes."
+      ]
+    }
+  ],
+  "notes": "Double it for a pan.",
+  "originals": [
+    {
+      "image": "/images/recipes/cornbread-card.jpg",
+      "caption": "The recipe card"
+    }
+  ]
+}
