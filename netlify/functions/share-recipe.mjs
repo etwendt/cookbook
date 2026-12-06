@@ -1,10 +1,10 @@
 // Emails Eric every "Share a recipe" submission through Resend, styled like the cookbook.
-// Needs one Netlify environment variable: RESEND_API_KEY.
+// Needs two Netlify environment variables: RESEND_API_KEY, and NOTIFY_TO (the inbox submissions go to).
 // Optional: GITHUB_TOKEN (fine-grained, etwendt/cookbook only, Contents read/write). With it, photos are
 // committed to a submissions/<id> branch so the "Send to Claude" session opens with them already on disk.
 // Bypasses Netlify's spam filter, so real family recipes are never silently dropped.
 
-const TO = 'etwendt@gmail.com';
+const TO = process.env.NOTIFY_TO; // Eric's inbox, set in Netlify so it stays out of this public repo
 const FROM = "Loretta's Kitchen <onboarding@resend.dev>";
 const MAX_PHOTO = 8 * 1024 * 1024;
 const REPO = 'etwendt/cookbook';
@@ -19,7 +19,7 @@ const HAND = "Caveat,'Bradley Hand','Segoe Print','Comic Sans MS',cursive";
 const BROWN = '#3b2614', WOOD = '#5a3a1f', RED = '#9b2d20', RED2 = '#c0392b', CREAM = '#f4e8cf', CARD = '#fffdf6', MUTE = '#6f5640', LINE = '#cddbe6', BLUE = '#2b5b8a';
 
 // Opens a Claude Code session on the cookbook repo with the recipe prefilled (not sent).
-function claudeLink({ name, recipe, text, notes, photos, inbox }) {
+function claudeLink({ name, email: addr, recipe, text, notes, photos, inbox }) {
   const photoLine = inbox
     ? `\n${photos} photo(s) of the original came with it. They're already in this checkout (branch ${inbox.branch}): ${inbox.paths.join(', ')}. Read them, save them to images/recipes/ with names that match the recipe, and attach them under "In Her Words." Commit to main without the inbox/ folder, push, then delete the ${inbox.branch} branch.\n`
     : photos ? `\n${photos} photo(s) of the original came with it. I'll add them here so you can read them and save them under "In Her Words."\n` : '';
@@ -27,9 +27,11 @@ function claudeLink({ name, recipe, text, notes, photos, inbox }) {
 
 Submitted through the site's Share a recipe form:
 Recipe: ${recipe}
-From: ${name}
+From: ${name}${addr ? ` <${addr}>` : ''}
 ${text ? `\nRecipe as they sent it:\n${text.slice(0, 4000)}\n` : ''}${notes ? `\nTheir note:\n${notes.slice(0, 1000)}\n` : ''}${photoLine}
-If anything is unclear (amounts, steps, what belongs with what), ask me before guessing.`;
+If anything is unclear (amounts, steps, what belongs with what), ask me before guessing.${addr ? `
+
+Once it's live (check with the Netlify connector that the production deploy finished), email ${name} at ${addr} from my Gmail. Subject: "Your ${recipe} is in Loretta's Kitchen". A short, warm note in my voice: it's up, thanks for sending it, and the link to the recipe page. Sign it Eric. No em dashes.` : ''}`;
   const u = new URL('https://claude.ai/code/new');
   u.searchParams.set('repo', 'etwendt/cookbook');
   u.searchParams.set('branch', inbox ? inbox.branch : 'main');
@@ -112,7 +114,7 @@ function email({ name, email: addr, recipe, text, notes, photos, inbox }) {
     <div style="font:400 16px/1.5 ${BODY};color:#2e2015">${photos} photo${photos > 1 ? 's' : ''} of the original attached to this email</div>
   </td></tr>` : ''}
   <tr><td style="background:${CARD};padding:22px 22px 26px">
-    <a href="${claudeLink({ name, recipe, text, notes, photos, inbox })}" style="display:inline-block;background:${RED};color:#fff8e8;font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:2px solid ${BROWN};border-radius:6px;box-shadow:0 4px 0 ${BROWN};margin:0 8px 12px 0">Send to Claude</a>
+    <a href="${claudeLink({ name, email: addr, recipe, text, notes, photos, inbox })}" style="display:inline-block;background:${RED};color:#fff8e8;font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:2px solid ${BROWN};border-radius:6px;box-shadow:0 4px 0 ${BROWN};margin:0 8px 12px 0">Send to Claude</a>
     <a href="https://cookbook.ericwendt.com/" style="display:inline-block;background:${CARD};color:${BROWN};font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:13px 18px;border:2px solid ${BROWN};border-radius:6px;margin:0 0 12px">Open the cookbook</a>
     ${photos && !inbox ? `<div style="font:400 13px/1.5 ${BODY};color:${MUTE};margin-top:4px">Photos don&rsquo;t carry over to Claude. Drop them into the chat after it opens.</div>` : ''}
   </td></tr>
@@ -147,8 +149,8 @@ export default async (req) => {
   if (!name || !recipe || (!text && !attachments.length)) return new Response('Missing fields', { status: 400 });
 
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.error('RESEND_API_KEY is not set');
+  if (!key || !TO) {
+    console.error('RESEND_API_KEY or NOTIFY_TO is not set');
     return new Response('Email not configured', { status: 500 });
   }
 
