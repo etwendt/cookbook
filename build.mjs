@@ -22,6 +22,24 @@ const inline = (s = '') => widont(s)
     const ext = /^https?:\/\//.test(u) && !u.startsWith(SITE_URL);
     return `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
   });
+// Wrap the leading amount of an ingredient so the page can scale it (1/2x, 1x, 2x).
+const NUM = String.raw`(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)`;
+const toNum = (t) => { const m = t.trim().match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = t.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(t); };
+const UNITS = { cup: 'cups', tablespoon: 'tablespoons', teaspoon: 'teaspoons', stick: 'sticks', can: 'cans', egg: 'eggs', quart: 'quarts' };
+const scalable = (ing) => {
+  const re = new RegExp(`^${NUM}(?:\\s*(to|-)\\s*${NUM})?(\\s+)(.*)$`);
+  const m = ing.match(re);
+  if (!m) return inline(ing);
+  const [, a, sep, b, sp, rest] = m;
+  const q = (t) => `<span class="qty" data-q="${toNum(t)}">${esc(t)}</span>`;
+  let tail = inline(rest);
+  const u = rest.match(/^((?:large|medium|small)\s+)?(cups?|tablespoons?|teaspoons?|sticks?|cans?|eggs?|quarts?)\b/i);
+  if (u) {
+    const pre = u[1] || ''; const w = u[2].toLowerCase(); const sing = w.replace(/s$/, ''); const plur = UNITS[sing];
+    tail = esc(pre) + `<span class="unit" data-one="${sing}" data-many="${plur}">${esc(u[2])}</span>` + inline(rest.slice(u[0].length));
+  }
+  return `${q(a)}${sep ? ` ${esc(sep)} ${q(b)}` : ''}${sp}${tail}`;
+};
 const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const recipes = fs.readdirSync(path.join(ROOT, 'content/recipes'))
@@ -194,7 +212,7 @@ ${header(true)}
         ${photos.map((p, i) => `
         <figure class="polaroid reveal${isWide(p.image) ? ' wide' : ''}" style="--tilt:${tilts[i % tilts.length]}deg">
           <span class="tape" aria-hidden="true"></span>
-          <img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy"${dims(p.image)}>
+          <a href="${esc(p.image)}" data-lightbox="${esc(p.caption || 'Loretta Wendt')}"><img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy"${dims(p.image)}></a>
           ${p.caption ? `<figcaption>${widont(p.caption)}</figcaption>` : ''}
         </figure>`).join('')}
       </div>
@@ -211,7 +229,7 @@ const recipePage = (r) => {
         <div class="ingredients">
           <h3>Ingredients</h3>
           <ul>
-            ${(s.ingredients || []).map((ing, i) => `<li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span class="txt">${inline(ing)}</span></label></li>`).join('')}
+            ${(s.ingredients || []).map((ing, i) => `<li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span class="txt">${scalable(ing)}</span></label></li>`).join('')}
           </ul>
         </div>
         ${(s.steps || []).length ? `<div class="steps">
@@ -248,6 +266,12 @@ ${header(false)}
         ${r.source ? `<p class="rc-source">${inline(r.source)}</p>` : ''}
       </div>
       <div class="rc-tools">
+        <div class="scale" role="group" aria-label="Recipe size">
+          <span class="scale-label">Make</span>
+          <button type="button" data-scale="0.5" aria-pressed="false">½×</button>
+          <button type="button" data-scale="1" aria-pressed="true">1×</button>
+          <button type="button" data-scale="2" aria-pressed="false">2×</button>
+        </div>
         <button class="tool" id="wake" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span>Keep screen on</span>
@@ -258,10 +282,11 @@ ${header(false)}
         </button>
       </div>
     </div>
+    <p class="scale-note" id="scale-note" hidden>Ingredients are <b id="scale-word">doubled</b>. Directions, pan sizes, and bake times still show her original amounts.</p>
     ${r.photo?.image ? `
     <figure class="polaroid dish-photo reveal" style="--tilt:-1.5deg">
       <span class="tape" aria-hidden="true"></span>
-      <img src="${esc(r.photo.image)}" alt="${esc(r.title)}"${dims(r.photo.image)}>
+      <a href="${esc(r.photo.image)}" data-lightbox="${esc(r.photo.caption || r.title)}"><img src="${esc(r.photo.image)}" alt="${esc(r.title)}"${dims(r.photo.image)}></a>
       ${r.photo.caption ? `<figcaption>${widont(r.photo.caption)}</figcaption>` : ''}
     </figure>` : ''}
     ${sections}
@@ -274,7 +299,7 @@ ${header(false)}
       ${r.originals.map((o, i) => `
       <figure class="polaroid reveal" style="--tilt:${i % 2 ? 2 : -2}deg">
         <span class="tape" aria-hidden="true"></span>
-        <a href="${esc(o.image)}" target="_blank" rel="noopener"><img src="${esc(o.image)}" alt="${esc(o.caption || 'Original recipe')}" loading="lazy"${dims(o.image)}></a>
+        <a href="${esc(o.image)}" data-lightbox="${esc(o.caption || 'Her original recipe')}"><img src="${esc(o.image)}" alt="${esc(o.caption || 'Original recipe')}" loading="lazy"${dims(o.image)}></a>
         ${o.caption ? `<figcaption>${widont(o.caption)}</figcaption>` : ''}
       </figure>`).join('')}
     </div>

@@ -127,3 +127,87 @@ if (form) {
     }
   });
 }
+
+// Scale ingredients: 1/2x, 1x, 2x
+const scaleBox = document.querySelector('.scale');
+if (scaleBox) {
+  const FR = [[0, ''], [1 / 8, '1/8'], [1 / 4, '1/4'], [1 / 3, '1/3'], [3 / 8, '3/8'], [1 / 2, '1/2'], [5 / 8, '5/8'], [2 / 3, '2/3'], [3 / 4, '3/4'], [7 / 8, '7/8'], [1, '']];
+  const fmt = (n) => {
+    let whole = Math.floor(n + 1e-9), rest = n - whole, best = FR[0];
+    for (const f of FR) if (Math.abs(f[0] - rest) < Math.abs(best[0] - rest)) best = f;
+    if (best[0] === 1) { whole += 1; best = FR[0]; }
+    if (!whole) return best[1] || '0';
+    return best[1] ? `${whole} ${best[1]}` : String(whole);
+  };
+  const note = document.getElementById('scale-note');
+  // Turn big spoon counts into friendlier units (12 tablespoons -> 3/4 cup, 6 teaspoons -> 2 tablespoons)
+  const friendly = (v, unit) => {
+    if (unit === 'tablespoon' && v >= 4 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-9 && Math.abs((v / 16) * 8 - Math.round((v / 16) * 8)) < 1e-9) return [v / 16, 'cup'];
+    if (unit === 'teaspoon' && v >= 3 && Math.abs(v / 3 - Math.round(v / 3)) < 1e-9) return [v / 3, 'tablespoon'];
+    return [v, unit];
+  };
+  const PL = { cup: 'cups', tablespoon: 'tablespoons', teaspoon: 'teaspoons' };
+  const rows = [...document.querySelectorAll('.ingredients .txt')];
+  rows.forEach((li) => { li.dataset.orig = li.innerHTML; });
+  const setScale = (k) => {
+    rows.forEach((li) => {
+      li.innerHTML = li.dataset.orig; // 1x always shows her exact wording
+      if (k === 1) return;
+      const qs = [...li.querySelectorAll('.qty')]; if (!qs.length) return;
+      const u = li.querySelector('.unit');
+      let unit = u ? u.dataset.one : null;
+      let vals = qs.map((el) => +el.dataset.q * k);
+      if (u && qs.length === 1) { const [nv, nu] = friendly(vals[0], unit); if (nu !== unit) { vals = [nv]; unit = nu; } }
+      qs.forEach((el, n) => { el.textContent = fmt(vals[n]); el.classList.toggle('scaled', k !== 1); });
+      if (u) {
+        const many = PL[unit] || u.dataset.many;
+        u.textContent = vals[vals.length - 1] > 1 ? many : unit;
+        u.classList.toggle('scaled', k !== 1 && unit !== u.dataset.one);
+      }
+    });
+    scaleBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.scale === k));
+    if (note) { note.hidden = k === 1; document.getElementById('scale-word').textContent = k === 2 ? 'doubled' : 'halved'; }
+    document.body.classList.toggle('is-scaled', k !== 1);
+  };
+  scaleBox.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setScale(+b.dataset.scale)));
+}
+
+// Lightbox for recipe photos and the photo wall
+(() => {
+  const links = [...document.querySelectorAll('a[data-lightbox]')];
+  if (!links.length) return;
+  const box = document.createElement('div');
+  box.className = 'lightbox'; box.hidden = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Photo');
+  box.innerHTML = `<button class="lb-close" aria-label="Close">&times;</button>
+    <button class="lb-prev" aria-label="Previous photo">&lsaquo;</button>
+    <figure class="lb-frame"><img alt=""><figcaption></figcaption></figure>
+    <button class="lb-next" aria-label="Next photo">&rsaquo;</button>`;
+  document.body.appendChild(box);
+  const img = box.querySelector('img'), cap = box.querySelector('figcaption');
+  let i = 0, opener = null;
+  const show = (n) => {
+    i = (n + links.length) % links.length;
+    const a = links[i];
+    img.src = a.getAttribute('href'); img.alt = a.querySelector('img')?.alt || '';
+    cap.textContent = a.dataset.lightbox || '';
+    box.querySelectorAll('.lb-prev,.lb-next').forEach((b) => { b.hidden = links.length < 2; });
+  };
+  const open = (n) => { opener = document.activeElement; show(n); box.hidden = false; document.body.classList.add('lb-open'); requestAnimationFrame(() => box.classList.add('on')); box.querySelector('.lb-close').focus(); };
+  const close = () => { box.classList.remove('on'); document.body.classList.remove('lb-open'); setTimeout(() => { box.hidden = true; img.src = ''; }, 200); opener && opener.focus(); };
+  links.forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); open(n); }));
+  box.querySelector('.lb-close').addEventListener('click', close);
+  box.querySelector('.lb-prev').addEventListener('click', (e) => { e.stopPropagation(); show(i - 1); });
+  box.querySelector('.lb-next').addEventListener('click', (e) => { e.stopPropagation(); show(i + 1); });
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  // swipe on phones
+  let x0 = null;
+  box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50 && links.length > 1) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+})();
