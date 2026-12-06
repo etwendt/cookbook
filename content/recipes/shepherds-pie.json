@@ -7,22 +7,24 @@
     {
       "name": "",
       "ingredients": [
-        "hamburger",
-        "seasonings",
-        "1 can tomato soup or tomato sauce",
-        "1 can green beans or peas",
-        "mashed potatoes",
-        "cheddar cheese"
+        "1 lb hamburger",
+        "1/2 tsp salt",
+        "1/4 tsp black pepper",
+        "1 can (10.75 oz) tomato soup or 1 can (15 oz) tomato sauce",
+        "1 can (14.5 oz) green beans or peas, drained",
+        "4 cups mashed potatoes",
+        "1 cup shredded cheddar cheese"
       ],
       "steps": [
-        "Fry the hamburger with seasonings.",
+        "Heat the oven to 350°F.",
+        "Fry the hamburger with the salt and pepper. Drain.",
         "When it’s done, add the tomato soup as is, with no added liquid, or the tomato sauce.",
-        "Add the green beans, mix together, and smooth it out.",
-        "Add the mashed potatoes and smooth them out.",
-        "Add the cheese and bake."
+        "Add the green beans, mix together, and smooth it out in a greased 8x8 or 9x9 baking dish.",
+        "Add the mashed potatoes and smooth them out to the edges.",
+        "Add the cheese and bake uncovered for about 30 minutes, until bubbling at the edges and the cheese is melted."
       ]
     }
   ],
-  "notes": "Lisa doesn’t have specific amounts.",
+  "notes": "Lisa didn’t have specific amounts, so the amounts, oven temperature, and bake time are filled in from similar recipes.",
   "originals": []
 }
