@@ -1,10 +1,13 @@
 // Emails Eric every "Share a recipe" submission through Resend, styled like the cookbook.
 // Needs one Netlify environment variable: RESEND_API_KEY.
+// Optional: GITHUB_TOKEN (fine-grained, etwendt/cookbook only, Contents read/write). With it, photos are
+// committed to a submissions/<id> branch so the "Send to Claude" session opens with them already on disk.
 // Bypasses Netlify's spam filter, so real family recipes are never silently dropped.
 
 const TO = 'etwendt@gmail.com';
 const FROM = "Loretta's Kitchen <onboarding@resend.dev>";
 const MAX_PHOTO = 8 * 1024 * 1024;
+const REPO = 'etwendt/cookbook';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -16,17 +19,20 @@ const HAND = "Caveat,'Bradley Hand','Segoe Print','Comic Sans MS',cursive";
 const BROWN = '#3b2614', WOOD = '#5a3a1f', RED = '#9b2d20', RED2 = '#c0392b', CREAM = '#f4e8cf', CARD = '#fffdf6', MUTE = '#6f5640', LINE = '#cddbe6', BLUE = '#2b5b8a';
 
 // Opens a Claude Code session on the cookbook repo with the recipe prefilled (not sent).
-function claudeLink({ name, recipe, text, notes, photos }) {
+function claudeLink({ name, recipe, text, notes, photos, inbox }) {
+  const photoLine = inbox
+    ? `\n${photos} photo(s) of the original came with it. They're already in this checkout (branch ${inbox.branch}): ${inbox.paths.join(', ')}. Read them, save them to images/recipes/ with names that match the recipe, and attach them under "In Her Words." Commit to main without the inbox/ folder, push, then delete the ${inbox.branch} branch.\n`
+    : photos ? `\n${photos} photo(s) of the original came with it. I'll add them here so you can read them and save them under "In Her Words."\n` : '';
   const prompt = `Add this recipe to Loretta's Kitchen (cookbook.ericwendt.com, repo etwendt/cookbook). Create content/recipes/<slug>.json in the same format as the other recipes, keep her wording as written, pick the right category, then push to main so it deploys.
 
 Submitted through the site's Share a recipe form:
 Recipe: ${recipe}
 From: ${name}
-${text ? `\nRecipe as they sent it:\n${text.slice(0, 4000)}\n` : ''}${notes ? `\nTheir note:\n${notes.slice(0, 1000)}\n` : ''}${photos ? `\n${photos} photo(s) of the original came with it. I'll add them here so you can read them and save them under "In Her Words."\n` : ''}
+${text ? `\nRecipe as they sent it:\n${text.slice(0, 4000)}\n` : ''}${notes ? `\nTheir note:\n${notes.slice(0, 1000)}\n` : ''}${photoLine}
 If anything is unclear (amounts, steps, what belongs with what), ask me before guessing.`;
   const u = new URL('https://claude.ai/code/new');
   u.searchParams.set('repo', 'etwendt/cookbook');
-  u.searchParams.set('branch', 'main');
+  u.searchParams.set('branch', inbox ? inbox.branch : 'main');
   u.searchParams.set('q', prompt);
   return esc(u.toString());
 }
@@ -37,7 +43,45 @@ function gingham() {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr>${cells}</tr></table>`;
 }
 
-function email({ name, email: addr, recipe, text, notes, photos }) {
+// Commits the photos to a new submissions/<id> branch off main. Returns { branch, paths } or null.
+async function stashPhotos({ recipe, attachments }) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token || !attachments.length) return null;
+  const gh = async (path, body) => {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'lorettas-kitchen', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!r.ok) throw new Error(`GitHub ${path} ${r.status}: ${await r.text()}`);
+    return r.json();
+  };
+  try {
+    const slug = recipe.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'recipe';
+    const id = `${slug}-${Date.now()}`;
+    const branch = `submissions/${id}`;
+    const head = await gh('git/ref/heads/main');
+    const base = await gh(`git/commits/${head.object.sha}`);
+    const paths = [];
+    const tree = [];
+    for (const [i, a] of attachments.entries()) {
+      const ext = (a.filename.match(/\.(jpe?g|png|webp|heic|gif)$/i)?.[1] || 'jpg').toLowerCase();
+      const path = `inbox/${id}/photo${i + 1}.${ext}`;
+      const blob = await gh('git/blobs', { content: a.content, encoding: 'base64' });
+      tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+      paths.push(path);
+    }
+    const t = await gh('git/trees', { base_tree: base.tree.sha, tree });
+    const c = await gh('git/commits', { message: `Inbox: photos for ${recipe}`, tree: t.sha, parents: [head.object.sha] });
+    await gh('git/refs', { ref: `refs/heads/${branch}`, sha: c.sha });
+    return { branch, paths };
+  } catch (e) {
+    console.error('Could not stash photos on GitHub', e);
+    return null;
+  }
+}
+
+function email({ name, email: addr, recipe, text, notes, photos, inbox }) {
   const label = (t) => `<div style="font:700 12px/1.3 ${SLAB};letter-spacing:2px;text-transform:uppercase;color:${MUTE};margin:0 0 6px">${t}</div>`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@700&family=Lora:wght@400;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
@@ -68,9 +112,9 @@ function email({ name, email: addr, recipe, text, notes, photos }) {
     <div style="font:400 16px/1.5 ${BODY};color:#2e2015">${photos} photo${photos > 1 ? 's' : ''} of the original attached to this email</div>
   </td></tr>` : ''}
   <tr><td style="background:${CARD};padding:22px 22px 26px">
-    <a href="${claudeLink({ name, recipe, text, notes, photos })}" style="display:inline-block;background:${RED};color:#fff8e8;font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:2px solid ${BROWN};border-radius:6px;box-shadow:0 4px 0 ${BROWN};margin:0 8px 12px 0">Send to Claude</a>
+    <a href="${claudeLink({ name, recipe, text, notes, photos, inbox })}" style="display:inline-block;background:${RED};color:#fff8e8;font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:2px solid ${BROWN};border-radius:6px;box-shadow:0 4px 0 ${BROWN};margin:0 8px 12px 0">Send to Claude</a>
     <a href="https://cookbook.ericwendt.com/" style="display:inline-block;background:${CARD};color:${BROWN};font:700 16px/1 ${SLAB};letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:13px 18px;border:2px solid ${BROWN};border-radius:6px;margin:0 0 12px">Open the cookbook</a>
-    ${photos ? `<div style="font:400 13px/1.5 ${BODY};color:${MUTE};margin-top:4px">Photos don&rsquo;t carry over to Claude. Drop them into the chat after it opens.</div>` : ''}
+    ${photos && !inbox ? `<div style="font:400 13px/1.5 ${BODY};color:${MUTE};margin-top:4px">Photos don&rsquo;t carry over to Claude. Drop them into the chat after it opens.</div>` : ''}
   </td></tr>
   <tr><td style="border-radius:0 0 10px 10px;overflow:hidden">${gingham()}</td></tr>
   <tr><td style="padding:14px 4px 0;font:400 13px/1.5 ${BODY};color:${MUTE}">Sent from the Share a recipe form on cookbook.ericwendt.com. Nothing posts until you add it.</td></tr>
@@ -110,7 +154,8 @@ export default async (req) => {
 
   const subject = `New recipe: ${recipe} (from ${name})`;
   const plain = `Recipe: ${recipe}\nFrom: ${name}${addr ? ` <${addr}>` : ''}\n\n${text || '(no text, see photos)'}\n\n${notes ? `Note: ${notes}\n\n` : ''}Photos attached: ${attachments.length}`;
-  const html = email({ name, email: addr, recipe, text, notes, photos: attachments.length });
+  const inbox = await stashPhotos({ recipe, attachments });
+  const html = email({ name, email: addr, recipe, text, notes, photos: attachments.length, inbox });
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',

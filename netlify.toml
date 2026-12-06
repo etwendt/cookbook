@@ -1,8 +1,11 @@
 [build]
   command = "node build.mjs"
   publish = "dist"
+  # Share-form photo inbox branches (submissions/*) are only for Claude. Never build them.
+  ignore = "case \"$BRANCH\" in submissions/*) exit 0;; *) exit 1;; esac"
 
 [[headers]]
   for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
