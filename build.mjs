@@ -168,7 +168,7 @@ const radioDock = () => !album ? '' : `
     <span class="dock-kicker">Loretta on the radio</span>
     <span class="dock-now" data-now>${esc(album.tracks[0])}</span>
   </div>
-  <button type="button" class="dock-next knob-next" aria-label="Next song">&rsaquo;&rsaquo;</button>
+  <button type="button" class="dock-next knob-next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5v11l7-5.5zM12.5 6.5v11l7-5.5z" fill="currentColor"/></svg></button>
   <iframe class="sc-frame" title="Loretta Wendt album player" allow="autoplay" data-src="https://w.soundcloud.com/player/?url=${encodeURIComponent(album.soundcloud)}&amp;auto_play=false&amp;visual=false&amp;show_artwork=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false"></iframe>
 </div>
 <script>window.LORETTA_TRACKS=${JSON.stringify(album.tracks)};</script>`;
