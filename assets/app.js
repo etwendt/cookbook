@@ -211,3 +211,95 @@ if (scaleBox) {
   box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50 && links.length > 1) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
 })();
+
+// Loretta's radio: plays her album through a hidden SoundCloud widget.
+// The dock rides along on every page; it remembers the song and spot as you move between recipes.
+(() => {
+  const dock = document.querySelector('[data-dock]');
+  if (!dock) return;
+  const tracks = window.LORETTA_TRACKS || [];
+  const frame = dock.querySelector('.sc-frame');
+  const KEY = 'loretta-radio';
+  const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (s) => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...load(), ...s })); } catch (e) {} };
+  let state = { i: 0, pos: 0, playing: false, ...load() };
+  let widget = null, ready = null, playing = false;
+
+  const radios = [...document.querySelectorAll('[data-radio]')];
+  const setNow = (i) => {
+    document.querySelectorAll('[data-now]').forEach((el) => { el.textContent = tracks[i] || ''; });
+    document.querySelectorAll('.tracklist button').forEach((b) => b.classList.toggle('is-now', +b.dataset.track === i));
+    radios.forEach((r) => r.style.setProperty('--needle', tracks.length > 1 ? i / (tracks.length - 1) : 0));
+  };
+  const setPlaying = (on) => {
+    playing = on;
+    document.body.classList.toggle('radio-on', on);
+    document.querySelectorAll('[data-play]').forEach((b) => b.setAttribute('aria-label', on ? 'Pause' : 'Play'));
+    dock.classList.toggle('is-playing', on);
+    if (on) dock.hidden = false;
+  };
+
+  const boot = () => ready || (ready = new Promise((resolve) => {
+    const go = () => {
+      frame.src = frame.dataset.src;
+      widget = window.SC.Widget(frame);
+      widget.bind(window.SC.Widget.Events.READY, () => resolve(widget));
+      widget.bind(window.SC.Widget.Events.PLAY, () => {
+        setPlaying(true);
+        widget.getCurrentSoundIndex((i) => { state.i = i; setNow(i); save({ i, playing: true }); });
+      });
+      widget.bind(window.SC.Widget.Events.PAUSE, () => { setPlaying(false); save({ playing: false }); });
+      widget.bind(window.SC.Widget.Events.PLAY_PROGRESS, (e) => { save({ pos: e.currentPosition }); });
+      widget.bind(window.SC.Widget.Events.FINISH, () => { widget.getCurrentSoundIndex((i) => { if (i >= tracks.length - 1) { setPlaying(false); save({ i: 0, pos: 0, playing: false }); } }); });
+    };
+    if (window.SC && window.SC.Widget) return go();
+    const s = document.createElement('script');
+    s.src = 'https://w.soundcloud.com/player/api.js';
+    s.onload = go;
+    document.head.appendChild(s);
+  }));
+
+  const playTrack = async (i, pos = 0) => {
+    const w = await boot();
+    state.i = i; setNow(i);
+    w.skip(i);
+    if (pos) setTimeout(() => w.seekTo(pos), 400);
+    w.play();
+  };
+  const toggle = async () => {
+    const w = await boot();
+    if (playing) return w.pause();
+    w.getCurrentSoundIndex((i) => {
+      if (i !== state.i) playTrack(state.i, state.pos);
+      else w.play();
+    });
+  };
+  const step = async (d) => {
+    const n = (state.i + d + tracks.length) % tracks.length;
+    state.pos = 0; save({ pos: 0 });
+    playTrack(n);
+  };
+
+  document.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', toggle));
+  document.querySelectorAll('.knob-next').forEach((b) => b.addEventListener('click', () => step(1)));
+  document.querySelectorAll('.knob-prev').forEach((b) => b.addEventListener('click', () => step(-1)));
+  document.querySelectorAll('.tracklist button').forEach((b) => b.addEventListener('click', () => playTrack(+b.dataset.track)));
+
+  setNow(state.i || 0);
+  // Show the dock on recipe pages always (so people can start it while cooking),
+  // and on the home page once the music is going.
+  if (!radios.length) dock.hidden = false;
+
+  // Coming from another page with music on: pick up where it left off.
+  if (state.playing) {
+    dock.hidden = false;
+    dock.classList.add('needs-tap');
+    boot().then((w) => {
+      w.skip(state.i);
+      setTimeout(() => { w.seekTo(state.pos || 0); w.play(); }, 500);
+      // If the browser blocks it, the dock pulses until tapped.
+      setTimeout(() => { if (playing) dock.classList.remove('needs-tap'); }, 2500);
+    });
+  }
+  dock.addEventListener('click', () => dock.classList.remove('needs-tap'));
+})();

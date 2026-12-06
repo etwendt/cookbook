@@ -113,11 +113,65 @@ const header = (home) => `
     <a class="brand" href="/"><span class="brand-hen" aria-hidden="true">${hen}</span><span>${esc(site.siteTitle)}</span></a>
     <div class="nav-links">
       <a href="/#recipes">Recipes</a>
+      <a href="/#radio">Her Album</a>
       <a href="/#loretta">About Loretta</a>
       <a class="nav-share" href="/share/">Share a recipe</a>
     </div>
   </nav>
 </header>`;
+
+
+// ---- Loretta's radio (plays her album through the SoundCloud widget) ----
+const album = site.album || null;
+const radioKnob = (cls, label) => `<button type="button" class="knob ${cls}" aria-label="${label}"><span class="knob-grip" aria-hidden="true"></span></button>`;
+const radioBig = () => !album ? '' : `
+  <section id="radio" class="radio-section">
+    <div class="wrap radio-grid">
+      <div class="radio-copy">
+        <p class="eyebrow reveal">On the radio</p>
+        <h2 class="reveal">${widont(album.title)}</h2>
+        <p class="radio-intro reveal">${inline(album.intro)} <span class="radio-year">(${esc(album.year)})</span></p>
+        <ol class="tracklist reveal">
+          ${album.tracks.map((t, i) => `<li><button type="button" data-track="${i}"><span class="tn">${i + 1}</span><span class="tt">${esc(t)}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button></li>`).join('')}
+        </ol>
+        <a class="sc-credit" href="${esc(album.soundcloud)}" target="_blank" rel="noopener">Listen on SoundCloud</a>
+      </div>
+      <div class="radio-art reveal">
+        <div class="radio" data-radio>
+          <div class="radio-body">
+            <div class="grille" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="dial" aria-hidden="true">
+              <div class="dial-ticks">${album.tracks.map((t, i) => `<b>${i + 1}</b>`).join('')}</div>
+              <div class="needle"></div>
+            </div>
+            <div class="radio-label" aria-live="polite"><span data-now>${esc(album.tracks[0])}</span></div>
+            <div class="knobs">
+              ${radioKnob('knob-prev', 'Previous song')}
+              <button type="button" class="radio-play" data-play aria-label="Play"><span class="tri" aria-hidden="true"></span></button>
+              ${radioKnob('knob-next', 'Next song')}
+            </div>
+            <div class="tubes" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="radio-feet" aria-hidden="true"></div>
+        </div>
+        ${album.cover ? `<img class="album-cover" src="${esc(album.cover)}" alt="Album cover for ${esc(album.title)}" loading="lazy" width="500" height="500">` : ''}
+      </div>
+    </div>
+  </section>`;
+const radioDock = () => !album ? '' : `
+<div class="radio-dock" data-dock hidden>
+  <button type="button" class="dock-btn" data-play aria-label="Play Loretta's album">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="11" width="30" height="22" rx="5" fill="#8e5a2b" stroke="#3b2614" stroke-width="2.2"/><path d="M12 11 26 4" stroke="#3b2614" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="22" r="6" fill="#e9d9b6" stroke="#3b2614" stroke-width="2"/><path d="M11 19h8M11 22h8M11 25h8" stroke="#8e5a2b" stroke-width="1.4"/><rect x="24" y="16" width="7" height="5" rx="1" fill="#f3c46b" stroke="#3b2614" stroke-width="1.6"/><circle cx="27.5" cy="27" r="2.4" fill="#3b2614"/></svg>
+    <span class="dock-state" aria-hidden="true"></span>
+  </button>
+  <div class="dock-info">
+    <span class="dock-kicker">Loretta on the radio</span>
+    <span class="dock-now" data-now>${esc(album.tracks[0])}</span>
+  </div>
+  <button type="button" class="dock-next knob-next" aria-label="Next song">&rsaquo;&rsaquo;</button>
+  <iframe class="sc-frame" title="Loretta Wendt album player" allow="autoplay" data-src="https://w.soundcloud.com/player/?url=${encodeURIComponent(album.soundcloud)}&amp;auto_play=false&amp;visual=false&amp;show_artwork=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false"></iframe>
+</div>
+<script>window.LORETTA_TRACKS=${JSON.stringify(album.tracks)};</script>`;
 
 const footer = () => `
 <footer class="footer">
@@ -128,6 +182,7 @@ const footer = () => `
     <p class="footer-small">${esc(site.siteTitle)} &middot; ${esc(site.tagline)}</p>
   </div>
 </footer>
+${radioDock()}
 <script src="/assets/app.js?v=${Date.now()}" defer></script>
 </body>
 </html>`;
@@ -203,6 +258,8 @@ ${header(true)}
       </div>
     </div>
   </section>
+
+  ${radioBig()}
 
   <section id="loretta" class="loretta">
     <div class="wrap">

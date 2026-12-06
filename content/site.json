@@ -36,5 +36,23 @@
       "caption": ""
     }
   ],
-  "footerNote": "She loved chickens. She did not love chicken feet. You won’t find any here."
+  "footerNote": "She loved chickens. She did not love chicken feet. You won’t find any here.",
+  "album": {
+    "title": "From the Heart: Songs of Inspiration",
+    "year": "1997",
+    "intro": "Mom sang and played the piano on this gospel album. Turn it on while you bake.",
+    "soundcloud": "https://soundcloud.com/etwendt/sets/loretta-wendt-from-the-heart-songs-of-inspiration",
+    "cover": "https://i1.sndcdn.com/artworks-000352212987-qm1vvm-t500x500.jpg",
+    "tracks": [
+      "It's Me Again Lord",
+      "Somebody Touched The Lord",
+      "That's Just His Way",
+      "I Just Came To Talk With You Lord",
+      "I'm Willing",
+      "In The Valley",
+      "I Claim The Blood",
+      "Come On Home",
+      "The Answers On The Way"
+    ]
+  }
 }

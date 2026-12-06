@@ -117,6 +117,32 @@ content:
             label: Caption
             type: string
             description: Optional handwritten line under the photo.
+      - name: album
+        label: Her album (the radio)
+        type: object
+        description: The old-time radio on the home page and the little radio button on every recipe. Songs play from SoundCloud in this order.
+        fields:
+          - name: title
+            label: Album title
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: intro
+            label: Intro line
+            type: text
+            description: Shows under the album title on the home page.
+          - name: soundcloud
+            label: SoundCloud playlist link
+            type: string
+          - name: cover
+            label: Album cover image link
+            type: string
+          - name: tracks
+            label: Song titles
+            type: string
+            list: true
+            description: In the same order as the SoundCloud playlist, so the dial lines up with the right song.
       - name: footerNote
         label: Footer note
         type: string
