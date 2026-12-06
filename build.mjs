@@ -103,6 +103,12 @@ const head = ({ title, description, url, image }) => `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3b2614">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Loretta's">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 ${fonts}
 <link rel="stylesheet" href="/assets/styles.css?v=${Date.now()}">
 </head>`;
@@ -437,6 +443,7 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 fs.cpSync(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
 fs.cpSync(path.join(ROOT, 'images'), path.join(DIST, 'images'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
 fs.writeFileSync(path.join(DIST, 'index.html'), home);
 for (const r of recipes) {
   const dir = path.join(DIST, 'recipes', r.slug);
