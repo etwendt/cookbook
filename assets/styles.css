@@ -37,10 +37,10 @@ a{color:var(--red)}
 .nav-links a:hover{color:var(--mustard)}
 
 /* hen animation: gentle head bob, no feet anywhere */
-.hen-head{transform-box:fill-box;transform-origin:30% 90%;animation:bob 4.8s ease-in-out infinite}
-.hen{transform-box:fill-box;transform-origin:50% 100%;animation:fluff 6s ease-in-out infinite}
-@keyframes bob{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-10deg) translateY(2px)}74%{transform:rotate(4deg)}80%{transform:rotate(-8deg) translateY(2px)}86%{transform:rotate(0)}}
-@keyframes fluff{0%,100%{transform:scale(1)}50%{transform:scale(1.015,.99)}}
+.hen{transform-box:fill-box;transform-origin:40% 100%;animation:settle 7s ease-in-out infinite}
+.hen-eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes settle{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(-2.5deg)}72%{transform:rotate(1deg)}78%{transform:rotate(-1.5deg)}84%{transform:rotate(0) scale(1.015,.99)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 
 /* hero */
 .hero{padding:64px 0 40px;position:relative;overflow:hidden}
