@@ -359,7 +359,7 @@ const goTo = async (url, push = true) => {
     document.documentElement.classList.add('is-loading');
     const r = await fetch(url, { headers: { 'X-Requested-With': 'swap' } });
     if (!r.ok) throw new Error(r.status);
-    if (!swapIn(await r.text(), r.url || url, push)) throw new Error('no main');
+    if (!swapIn(await r.text(), url, push)) throw new Error('no main');
   } catch (e) {
     location.href = url;
   } finally {
