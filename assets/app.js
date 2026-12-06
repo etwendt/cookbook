@@ -55,3 +55,40 @@ if (wake && 'wakeLock' in navigator) {
     } catch (e) { set(false); }
   });
 }
+
+// Share form: preview photos and shrink big phone photos so the upload stays small
+const form = document.getElementById('share-form');
+if (form) {
+  const MAX = 1800;
+  const shrink = (file) => new Promise((resolve) => {
+    if (!file.type.startsWith('image/') || file.size < 900000) return resolve(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, MAX / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => resolve(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+  form.querySelectorAll('.slot input').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const slot = input.closest('.slot');
+      const prev = slot.querySelector('.slot-preview');
+      const f = input.files[0];
+      if (!f) { slot.classList.remove('has-photo'); prev.hidden = true; return; }
+      prev.src = URL.createObjectURL(f); prev.hidden = false; slot.classList.add('has-photo');
+      try {
+        const small = await shrink(f);
+        if (small !== f && window.DataTransfer) { const dt = new DataTransfer(); dt.items.add(small); input.files = dt.files; }
+      } catch (e) {}
+    });
+  });
+  form.addEventListener('submit', () => {
+    const b = document.getElementById('share-submit');
+    b.disabled = true; b.textContent = 'Sending…';
+  });
+}

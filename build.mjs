@@ -88,6 +88,7 @@ const header = (home) => `
     <div class="nav-links">
       <a href="/#recipes">Recipes</a>
       <a href="/#loretta">About Loretta</a>
+      <a class="nav-share" href="/share/">Share a recipe</a>
     </div>
   </nav>
 </header>`;
@@ -166,6 +167,14 @@ ${header(true)}
         ${recipes.map(card).join('')}
       </div>
       <p class="empty" id="empty" hidden>Nothing in the box by that name yet. Try another&nbsp;ingredient.</p>
+      <div class="share-cta reveal">
+        <div class="share-cta-hen" aria-hidden="true">${hen}</div>
+        <div>
+          <h3>Got one of her recipes tucked in a drawer?</h3>
+          <p>Snap a photo of the card, the email, or the page with her notes on it. We’ll type it up and add it to the&nbsp;box.</p>
+        </div>
+        <a class="btn" href="/share/">Share a recipe</a>
+      </div>
     </div>
   </section>
 
@@ -261,6 +270,51 @@ ${header(false)}
 ${footer()}`;
 };
 
+
+const sharePage = `${head({ title: `Share a recipe | ${site.siteTitle}`, description: 'Send in one of Loretta’s recipes for the family cookbook.', url: '/share/' })}
+<body class="recipe">
+${header(false)}
+<main class="wrap recipe-main">
+  <a class="back" href="/#recipes">&larr; Back to the recipe box</a>
+  <article class="recipe-card-big share-card">
+    <div class="share-head">
+      <div>
+        <p class="eyebrow">Add to the box</p>
+        <h1>Share a&nbsp;Recipe</h1>
+        <p class="share-intro">Found one of her recipes? Take a photo of it and send it in. It comes to Eric first, and he’ll add it to the cookbook. Nothing posts&nbsp;automatically.</p>
+      </div>
+    </div>
+    <form name="share-recipe" method="POST" action="/share/thanks/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" id="share-form">
+      <input type="hidden" name="form-name" value="share-recipe">
+      <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field-grid">
+        <label class="field"><span>Your name</span><input name="name" required autocomplete="name"></label>
+        <label class="field"><span>Your email <em>(optional, in case Eric has a question)</em></span><input name="email" type="email" autocomplete="email"></label>
+        <label class="field full"><span>What’s the recipe?</span><input name="recipe" required placeholder="Like “Mom’s potato salad”"></label>
+      </div>
+      <fieldset class="photos">
+        <legend>Photos of the recipe</legend>
+        <p class="hint">Up to three. The card, the back of the card, a cookbook page with her notes. Big photos get shrunk automatically.</p>
+        <div class="photo-slots">
+          ${[1, 2, 3].map((n) => `
+          <label class="slot">
+            <input type="file" name="photo${n}" accept="image/*"${n === 1 ? ' required' : ''}>
+            <span class="slot-empty"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="13" width="36" height="26" rx="4" fill="#fffaf0" stroke="#3b2614" stroke-width="2.5"/><path d="M17 13l3-5h8l3 5" fill="none" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="#d9a441" stroke="#3b2614" stroke-width="2.5"/></svg><b>${n === 1 ? 'Add a photo' : 'Add another'}</b></span>
+            <img class="slot-preview" alt="" hidden>
+          </label>`).join('')}
+        </div>
+      </fieldset>
+      <label class="field full"><span>Anything else? <em>(optional)</em></span><textarea name="notes" rows="4" placeholder="Where you found it, when she made it, what you remember about it"></textarea></label>
+      <button class="btn" type="submit" id="share-submit">Send it to Eric</button>
+      <p class="form-status" id="share-status" role="status"></p>
+    </form>
+  </article>
+</main>
+${footer()}`;
+
+const thanksPage = `${head({ title: `Thank you | ${site.siteTitle}`, description: site.intro, url: '/share/thanks/' })}
+<body class="recipe">${header(false)}<main class="wrap recipe-main notfound"><div class="nf-hen" aria-hidden="true">${hen}</div><h1>Got it. Thank&nbsp;you.</h1><p>Eric will type it up and add it to the recipe box.</p><p><a class="btn" href="/share/">Share another</a></p><p><a href="/#recipes">Back to the recipes</a></p></main>${footer()}`;
+
 // ---- write output ----
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
@@ -272,6 +326,9 @@ for (const r of recipes) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), recipePage(r));
 }
+fs.mkdirSync(path.join(DIST, 'share/thanks'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'share/index.html'), sharePage);
+fs.writeFileSync(path.join(DIST, 'share/thanks/index.html'), thanksPage);
 fs.writeFileSync(path.join(DIST, '404.html'), `${head({ title: `Not found | ${site.siteTitle}`, description: site.intro, url: '/404' })}
 <body class="recipe">${header(false)}<main class="wrap recipe-main notfound"><div class="nf-hen" aria-hidden="true">${hen}</div><h1>This hen came up&nbsp;empty.</h1><p>That page isn’t in the recipe box.</p><a class="btn" href="/#recipes">Back to the recipes</a></main>${footer()}`);
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc></url>${recipes.map((r) => `<url><loc>${SITE_URL}/recipes/${r.slug}/</loc></url>`).join('')}</urlset>`);
