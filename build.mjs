@@ -73,6 +73,7 @@ const icons = {
   Desserts: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 28h36l-3 10H9z" fill="#d9a441" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 28c2-10 10-16 18-16s16 6 18 16z" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22l4 3M22 18l2 4M30 20l-2 4M36 24l-4 2" stroke="#b5532a" stroke-width="2.5" stroke-linecap="round"/></svg>',
   Breads: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="17" ry="9" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><path d="M8 26c0-8 7-13 16-13s16 5 16 13" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5"/><path d="M15 20c3 2 5 2 8 0M25 19c3 2 5 2 8 0" stroke="#b5532a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
   Drinks: '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="steam" d="M18 6c-3 3 3 5 0 8M26 6c-3 3 3 5 0 8" stroke="#8a5a1c" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M9 18h26v14a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8z" fill="#b5532a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 22h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#3b2614" stroke-width="2.5"/><path d="M13 24h18" stroke="#f6ecd6" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+  'Main Dishes': '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20h32v12a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="#b5532a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 20h38" stroke="#3b2614" stroke-width="2.5" stroke-linecap="round"/><path d="M12 20c0-6 5-10 12-10s12 4 12 10" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><circle cx="24" cy="9" r="2.5" fill="#3b2614"/><path d="M17 15c2-2 4-2 6 0M26 14c2-2 4-2 6 0" stroke="#fff6dc" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
   Salads: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 20c2-5 6-7 9-5 2-4 8-4 10 0 3-2 7 0 7 5" fill="#7da35a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="19" cy="20" r="3" fill="#c0392b" stroke="#3b2614" stroke-width="2"/><path d="M6 22h36c0 10-8 17-18 17S6 32 6 22z" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/></svg>',
   Sides: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="17" width="34" height="20" rx="4" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><path d="M11 21c4 2 8-2 13 0s9-2 13 0" stroke="#b5532a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M4 22h4M40 22h4" stroke="#3b2614" stroke-width="2.5" stroke-linecap="round"/></svg>',
   default: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="27" rx="12" ry="15" fill="#fbf5e6" stroke="#3b2614" stroke-width="2.5"/><ellipse cx="20" cy="22" rx="3" ry="5" fill="#fff" opacity=".8"/></svg>',
@@ -154,7 +155,7 @@ const radioBig = () => !album ? '' : `
           </div>
           <div class="radio-feet" aria-hidden="true"></div>
         </div>
-        ${album.cover ? `<img class="album-cover" src="${esc(album.cover)}" alt="Album cover for ${esc(album.title)}" loading="lazy" width="500" height="500">` : ''}
+        ${album.cover ? `<img class="album-cover" src="${esc(album.cover)}" alt="Album cover for ${esc(album.title)}" loading="lazy" decoding="async" width="500" height="500">` : ''}
       </div>
     </div>
   </section>`;
@@ -195,7 +196,7 @@ const card = (r, i) => {
   return `
   <a class="recipe-card reveal" style="--tilt:${[-1.4, 1.1, -0.6, 1.6, -1.1, 0.7][i % 6]}deg" href="/recipes/${r.slug}/" data-category="${esc(r.category)}" data-search="${esc(search)}">
     <span class="card-pin" aria-hidden="true"></span>
-    ${r.photo?.image ? `<span class="card-photo"><img src="${esc(r.photo.image)}" alt="" loading="lazy"${dims(r.photo.image)}></span>` : `<span class="card-icon">${icon(r.category)}</span>`}
+    ${r.photo?.image ? `<span class="card-photo"><img src="${esc(r.photo.image)}" alt="" loading="lazy" decoding="async"${dims(r.photo.image)}></span>` : `<span class="card-icon">${icon(r.category)}</span>`}
     <span class="card-cat">${esc(r.category)}</span>
     <h3>${widont(r.title)}</h3>
     <span class="card-meta">${ingredientCount(r)} ingredients${parts.length > 1 ? ` &middot; ${parts.map(esc).join(' + ')}` : ''}</span>
@@ -221,7 +222,7 @@ ${header(true)}
       <div class="hero-art reveal">
         <figure class="polaroid hero-polaroid" style="--tilt:3deg">
           <span class="tape" aria-hidden="true"></span>
-          <img src="/images/loretta/birthday-cake.jpg" alt="Loretta holding a birthday cake with her name on it" width="728" height="1000">
+          <img src="/images/loretta/birthday-cake.jpg" alt="Loretta holding a birthday cake with her name on it" width="728" height="1000" fetchpriority="high" decoding="async">
         </figure>
         <div class="hero-hen" aria-hidden="true">${hen}</div>
       </div>
@@ -247,6 +248,7 @@ ${header(true)}
       <div class="card-grid" id="grid">
         ${recipes.map(card).join('')}
       </div>
+      <div class="more-wrap" id="more" hidden><button type="button" class="btn more-btn">Show more recipes<span class="more-count"></span></button></div>
       <p class="empty" id="empty" hidden>Nothing in the box by that name yet. Try another&nbsp;ingredient.</p>
       <div class="share-cta reveal">
         <div class="share-cta-hen" aria-hidden="true">${hen}</div>
@@ -270,7 +272,7 @@ ${header(true)}
         ${photos.map((p, i) => `
         <figure class="polaroid reveal${isWide(p.image) ? ' wide' : ''}" style="--tilt:${tilts[i % tilts.length]}deg">
           <span class="tape" aria-hidden="true"></span>
-          <a href="${esc(p.image)}" data-lightbox="${esc(p.caption || 'Loretta Wendt')}"><img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy"${dims(p.image)}></a>
+          <a href="${esc(p.image)}" data-lightbox="${esc(p.caption || 'Loretta Wendt')}"><img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy" decoding="async"${dims(p.image)}></a>
           ${p.caption ? `<figcaption>${widont(p.caption)}</figcaption>` : ''}
         </figure>`).join('')}
       </div>
@@ -357,7 +359,7 @@ ${header(false)}
       ${r.originals.map((o, i) => `
       <figure class="polaroid reveal" style="--tilt:${i % 2 ? 2 : -2}deg">
         <span class="tape" aria-hidden="true"></span>
-        <a href="${esc(o.image)}" data-lightbox="${esc(o.caption || 'Her original recipe')}"><img src="${esc(o.image)}" alt="${esc(o.caption || 'Original recipe')}" loading="lazy"${dims(o.image)}></a>
+        <a href="${esc(o.image)}" data-lightbox="${esc(o.caption || 'Her original recipe')}"><img src="${esc(o.image)}" alt="${esc(o.caption || 'Original recipe')}" loading="lazy" decoding="async"${dims(o.image)}></a>
         ${o.caption ? `<figcaption>${widont(o.caption)}</figcaption>` : ''}
       </figure>`).join('')}
     </div>

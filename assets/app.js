@@ -18,21 +18,41 @@ function initPage() {
     let cat = 'all';
     const cards = [...grid.querySelectorAll('.recipe-card')];
     const empty = document.getElementById('empty');
+    const moreWrap = document.getElementById('more');
+    const moreBtn = moreWrap && moreWrap.querySelector('button');
+    // Show three rows to start; "Show more" adds three rows at a time.
+    const perRow = () => Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    let limit = 0;
     const apply = () => {
       const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      let shown = 0;
+      const filtering = terms.length || cat !== 'all';
+      const step = Math.max(perRow() * 3, 6);
+      if (!limit) limit = step;
+      let shown = 0, matches = 0;
       cards.forEach((c) => {
         const ok = (cat === 'all' || c.dataset.category === cat) && terms.every((t) => c.dataset.search.includes(t));
         c.classList.toggle('is-hidden', !ok);
-        if (ok) { shown++; c.classList.add('in'); }
+        if (!ok) return c.classList.remove('is-more');
+        matches++;
+        const over = !filtering && matches > limit;
+        c.classList.toggle('is-more', over);
+        if (!over) { shown++; c.classList.add('in'); }
       });
-      empty.hidden = shown > 0;
+      empty.hidden = matches > 0;
+      if (moreWrap) {
+        const left = filtering ? 0 : matches - shown;
+        moreWrap.hidden = left <= 0;
+        moreBtn.querySelector('.more-count').textContent = `(${left} more)`;
+      }
     };
     q.addEventListener('input', apply);
     document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.chip').forEach((x) => x.classList.toggle('is-on', x === b));
       cat = b.dataset.cat; apply();
     }));
+    if (moreBtn) moreBtn.addEventListener('click', () => { limit += Math.max(perRow() * 3, 6); apply(); });
+    let rw; window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(apply, 150); });
+    apply();
   }
 
   // Tap a step to mark it done
@@ -294,11 +314,6 @@ const Radio = (() => {
     root.querySelectorAll('.knob-next').forEach((b) => { if (!b.__radio) { b.__radio = true; b.addEventListener('click', () => step(1)); } });
     root.querySelectorAll('.knob-prev').forEach((b) => { if (!b.__radio) { b.__radio = true; b.addEventListener('click', () => step(-1)); } });
     root.querySelectorAll('.tracklist button').forEach((b) => { if (!b.__radio) { b.__radio = true; b.addEventListener('click', () => playTrack(+b.dataset.track)); } });
-    const sec = document.getElementById('radio');
-    if (sec && 'IntersectionObserver' in window) {
-      const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { warm(); ob.disconnect(); } }, { rootMargin: '300px' });
-      ob.observe(sec);
-    }
     setNow(state.i || 0);
     setPlaying(playing);
   };
