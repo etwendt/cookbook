@@ -1,0 +1,37 @@
+{
+  "title": "Blueberry Dessert",
+  "category": "Desserts",
+  "from": "Loretta Wendt",
+  "source": "Sent by Kelsey Wendt, who got it from Lisa",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 package graham crackers",
+        "1 stick melted butter",
+        "2 tablespoons sugar"
+      ],
+      "steps": []
+    },
+    {
+      "name": "",
+      "ingredients": [
+        "1 package soft cream cheese",
+        "1/2 cup powdered sugar",
+        "8 oz Cool Whip",
+        "1 can blueberries",
+        "Walnuts"
+      ],
+      "steps": [
+        "Beat cream cheese with milk.",
+        "Sprinkle walnuts over top."
+      ]
+    }
+  ],
+  "originals": [
+    {
+      "image": "/images/recipes/blueberry-dessert-card.jpg",
+      "caption": "Her recipe card"
+    }
+  ]
+}
