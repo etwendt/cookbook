@@ -238,7 +238,7 @@ h1,h2,h3{text-wrap:balance}
 #share-form .btn{margin-top:20px;cursor:pointer}
 #share-form .btn[disabled]{opacity:.6;cursor:wait}
 .form-status{font:500 22px var(--hand);color:var(--red);min-height:1em}
-@media (max-width:860px){.share-cta{grid-template-columns:auto 1fr}.share-cta .btn{grid-column:1 / -1;justify-self:start}.share-cta-hen{width:80px}}
+@media (max-width:860px){.share-cta{grid-template-columns:auto 1fr}.share-cta .btn{grid-column:2;justify-self:start;white-space:nowrap;padding-left:18px;padding-right:18px}.share-cta-hen{width:80px}}
 @media (max-width:520px){.field-grid{grid-template-columns:1fr}.photo-slots{gap:8px}.slot-empty b{font-size:12px}.nav-links a[href="/#recipes"]{display:none}.nav-share{padding:5px 9px}}
 
 .mode{display:inline-flex;gap:6px;padding:5px;background:#f3e6c9;border:2px solid var(--brown);border-radius:999px;margin:4px 0 14px}
@@ -449,3 +449,5 @@ html.is-loading main{opacity:.55;transition:opacity .15s}
 .radio-dock:not(.is-playing) .dock-next{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.radio-dock,.radio-dock .dock-info,.radio-dock .dock-next{transition:none}}
 .radio-dock .dock-info,.radio-dock .dock-kicker{white-space:nowrap}
+@media (max-width:400px){.share-cta{gap:16px;padding:24px 20px}.share-cta-hen{width:64px}.share-cta .btn{padding-left:14px;padding-right:14px;letter-spacing:.06em}}
+@media (max-width:340px){.share-cta .btn{grid-column:1 / -1}}
