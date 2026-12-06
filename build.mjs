@@ -159,7 +159,7 @@ const radioBig = () => !album ? '' : `
     </div>
   </section>`;
 const radioDock = () => !album ? '' : `
-<div class="radio-dock" data-dock hidden>
+<div class="radio-dock" data-dock>
   <button type="button" class="dock-btn" data-play aria-label="Play Loretta's album">
     <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="11" width="30" height="22" rx="5" fill="#8e5a2b" stroke="#3b2614" stroke-width="2.2"/><path d="M12 11 26 4" stroke="#3b2614" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="22" r="6" fill="#e9d9b6" stroke="#3b2614" stroke-width="2"/><path d="M11 19h8M11 22h8M11 25h8" stroke="#8e5a2b" stroke-width="1.4"/><rect x="24" y="16" width="7" height="5" rx="1" fill="#f3c46b" stroke="#3b2614" stroke-width="1.6"/><circle cx="27.5" cy="27" r="2.4" fill="#3b2614"/></svg>
     <span class="dock-state" aria-hidden="true"></span>

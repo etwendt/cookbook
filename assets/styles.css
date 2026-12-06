@@ -376,8 +376,8 @@ body.lb-open{overflow:hidden}
 .dock-kicker{font:700 10px var(--slab);letter-spacing:1.5px;text-transform:uppercase;color:#e7c98f}
 .dock-now{font:500 19px/1.1 var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .dock-next{display:none;flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #fbe9c4;background:transparent;color:#fbe9c4;font:700 16px var(--body);cursor:pointer}
-.radio-dock.is-playing .dock-info,.radio-dock.needs-tap .dock-info{display:flex}
-.radio-dock.is-playing{padding-right:10px}
+.radio-dock .dock-info{display:flex}
+.radio-dock{padding-right:10px}
 .radio-dock.needs-tap .dock-btn{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,196,107,.7)}50%{box-shadow:0 0 0 10px rgba(243,196,107,0)}}
 .radio-dock:not(.is-playing) .dock-btn:hover{transform:rotate(-8deg)}
@@ -397,5 +397,5 @@ body.lb-open{overflow:hidden}
 .tracklist .tn{font-variant-numeric:lining-nums tabular-nums;line-height:1;padding-top:1px}
 .dock-next{place-items:center;padding:0}
 .dock-next svg{width:18px;height:18px;display:block}
-.radio-dock.is-playing .dock-next{display:grid}
+.radio-dock .dock-next{display:grid}
 html.is-loading main{opacity:.55;transition:opacity .15s}

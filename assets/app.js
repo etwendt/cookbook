@@ -237,7 +237,7 @@ const Radio = (() => {
     document.querySelectorAll('.tracklist button').forEach((b) => b.classList.toggle('is-now', +b.dataset.track === i));
     document.querySelectorAll('[data-radio]').forEach((r) => r.style.setProperty('--needle', tracks.length > 1 ? i / (tracks.length - 1) : 0));
   };
-  const showDock = () => { dock.hidden = !(playing || !document.querySelector('main [data-radio]')); };
+  const showDock = () => { dock.hidden = false; };
   const setPlaying = (on) => {
     playing = on;
     document.body.classList.toggle('radio-on', on);
