@@ -119,7 +119,7 @@ const card = (r, i) => {
   return `
   <a class="recipe-card reveal" style="--tilt:${[-1.4, 1.1, -0.6, 1.6, -1.1, 0.7][i % 6]}deg" href="/recipes/${r.slug}/" data-category="${esc(r.category)}" data-search="${esc(search)}">
     <span class="card-pin" aria-hidden="true"></span>
-    <span class="card-icon">${icon(r.category)}</span>
+    ${r.photo?.image ? `<span class="card-photo"><img src="${esc(r.photo.image)}" alt="" loading="lazy"${dims(r.photo.image)}></span>` : `<span class="card-icon">${icon(r.category)}</span>`}
     <span class="card-cat">${esc(r.category)}</span>
     <h3>${widont(r.title)}</h3>
     <span class="card-meta">${ingredientCount(r)} ingredients${parts.length > 1 ? ` &middot; ${parts.map(esc).join(' + ')}` : ''}</span>
@@ -227,7 +227,7 @@ const recipePage = (r) => {
     recipeCategory: r.category,
     recipeIngredient: r.sections.flatMap((s) => s.ingredients || []),
     recipeInstructions: r.sections.flatMap((s) => (s.steps || []).map((t) => ({ '@type': 'HowToStep', text: (s.name ? `${s.name}: ` : '') + t }))),
-    ...(r.originals[0] ? { image: SITE_URL + r.originals[0].image } : {}),
+    ...(r.photo?.image ? { image: SITE_URL + r.photo.image } : r.originals[0] ? { image: SITE_URL + r.originals[0].image } : {}),
   };
 
   return `${head({ title: `${r.title} | ${site.siteTitle}`, description: `${r.from || 'Loretta Wendt'}’s ${r.title.toLowerCase()} recipe, from the Wendt family cookbook.`, url: `/recipes/${r.slug}/`, image: r.originals[0]?.image })}
@@ -256,6 +256,12 @@ ${header(false)}
         </button>
       </div>
     </div>
+    ${r.photo?.image ? `
+    <figure class="polaroid dish-photo reveal" style="--tilt:-1.5deg">
+      <span class="tape" aria-hidden="true"></span>
+      <img src="${esc(r.photo.image)}" alt="${esc(r.title)}"${dims(r.photo.image)}>
+      ${r.photo.caption ? `<figcaption>${widont(r.photo.caption)}</figcaption>` : ''}
+    </figure>` : ''}
     ${sections}
     ${r.notes ? `<aside class="notes reveal"><h3>Notes</h3><p>${inline(r.notes)}</p></aside>` : ''}
   </article>

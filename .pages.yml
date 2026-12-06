@@ -36,6 +36,18 @@ content:
         label: Where it came from
         type: string
         description: Small italic line under the title, like "Emailed to Eric on January 23, 2008". Optional.
+      - name: photo
+        label: Photo of the dish
+        type: object
+        description: A picture of the finished dish. Shows on the recipe card on the home page and near the top of the recipe. Optional. Keep uploads small (under 1 MB).
+        fields:
+          - name: image
+            label: Photo
+            type: image
+          - name: caption
+            label: Caption
+            type: string
+            description: Handwritten line under the photo, like "Eric made it, December 2026".
       - name: sections
         label: Recipe parts
         type: object
