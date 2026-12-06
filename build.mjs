@@ -71,7 +71,12 @@ const head = ({ title, description, url, image }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE_URL}${url}">
-<meta property="og:image" content="${SITE_URL}${image || '/images/loretta/birthday-cake.jpg'}">
+<meta property="og:image" content="${SITE_URL}/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Loretta's Kitchen, the Wendt family cookbook">
+<meta property="og:site_name" content="${esc(site.siteTitle)}">
+<meta name="twitter:image" content="${SITE_URL}/images/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3b2614">
