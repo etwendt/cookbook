@@ -438,3 +438,14 @@ html.is-loading main{opacity:.55;transition:opacity .15s}
 
 .loretta{padding:60px 0 40px}
 @media (max-width:600px){.loretta{padding:44px 0 24px}}
+
+/* dock: a round button when paused, slides open to show the song while playing */
+.radio-dock{gap:0;padding:6px;transition:padding .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.radio-dock .dock-info{display:flex;max-width:0;opacity:0;overflow:hidden;padding:0;transition:max-width .45s cubic-bezier(.2,.8,.2,1),opacity .25s,padding .45s}
+.radio-dock .dock-next{display:grid;width:0;height:36px;border-width:0;opacity:0;overflow:hidden;transition:width .45s cubic-bezier(.2,.8,.2,1),opacity .25s,margin .45s}
+.radio-dock.is-playing,.radio-dock.needs-tap{padding:6px 10px 6px 6px}
+.radio-dock.is-playing .dock-info,.radio-dock.needs-tap .dock-info{max-width:230px;opacity:1;padding:0 6px 0 12px;transition-delay:0s,.12s,0s}
+.radio-dock.is-playing .dock-next{width:36px;border-width:2px;opacity:1;margin-left:4px;transition-delay:0s,.12s,0s}
+.radio-dock:not(.is-playing) .dock-next{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.radio-dock,.radio-dock .dock-info,.radio-dock .dock-next{transition:none}}
+.radio-dock .dock-info,.radio-dock .dock-kicker{white-space:nowrap}
