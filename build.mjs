@@ -268,9 +268,11 @@ ${header(true)}
       <div class="section-head">
         <h2 class="reveal">Loretta Through the&nbsp;Years</h2>
       </div>
-      <div class="photo-wall">
+    </div>
+    <div class="photo-reel" tabindex="0" aria-label="Photos of Loretta. Scroll sideways to see more.">
+      <div class="reel-track">
         ${photos.map((p, i) => `
-        <figure class="polaroid reveal${isWide(p.image) ? ' wide' : ''}" style="--tilt:${tilts[i % tilts.length]}deg">
+        <figure class="polaroid" style="--tilt:${tilts[i % tilts.length] * 0.6}deg">
           <span class="tape" aria-hidden="true"></span>
           <a href="${esc(p.image)}" data-lightbox="${esc(p.caption || 'Loretta Wendt')}"><img src="${esc(p.image)}" alt="${esc(p.caption || 'Loretta Wendt')}" loading="lazy" decoding="async"${dims(p.image)}></a>
           ${p.caption ? `<figcaption>${widont(p.caption)}</figcaption>` : ''}

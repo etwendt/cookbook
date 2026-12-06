@@ -193,6 +193,45 @@ function initPage() {
     scaleBox.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setScale(+b.dataset.scale)));
   }
 
+  // Photo reel: copy the photos once so it can loop, then drift slowly right to left.
+  // Touch, drag, wheel or keys pause it so people can look around; it picks back up a few seconds later.
+  (() => {
+    const reel = document.querySelector('.photo-reel');
+    if (!reel || reel.__reel) return;
+    reel.__reel = true;
+    const track = reel.querySelector('.reel-track');
+    const originals = [...track.children];
+    originals.forEach((fig, i) => {
+      const c = fig.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('a').forEach((a) => { a.removeAttribute('data-lightbox'); a.dataset.lbRef = i; a.tabIndex = -1; });
+      track.appendChild(c);
+    });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paused = reduce, resumeAt = 0, last = 0, pos = 0;
+    const loopW = () => track.scrollWidth / 2;
+    const hold = () => { paused = true; resumeAt = performance.now() + 4000; };
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => reel.addEventListener(ev, hold, { passive: true }));
+    reel.addEventListener('mouseenter', () => { paused = true; resumeAt = Infinity; });
+    reel.addEventListener('mouseleave', () => { resumeAt = performance.now() + 800; });
+    reel.addEventListener('scroll', () => { if (paused) pos = reel.scrollLeft; });
+    let visible = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(reel);
+    const tick = (now) => {
+      if (!document.body.contains(reel)) return;
+      const dt = Math.min(64, now - (last || now)); last = now;
+      if (paused && !reduce && now > resumeAt) { paused = false; pos = reel.scrollLeft; }
+      if (!paused && visible) {
+        pos += dt * 0.035;
+        const w = loopW();
+        if (pos >= w) pos -= w;
+        reel.scrollLeft = pos;
+      } else if (reel.scrollLeft >= loopW() * 1.5) { reel.scrollLeft -= loopW(); pos = reel.scrollLeft; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   // Lightbox for recipe photos and the photo wall
   (() => {
     const links = [...document.querySelectorAll('a[data-lightbox]')];
@@ -219,6 +258,12 @@ function initPage() {
     const open = (n) => { opener = document.activeElement; show(n); box.hidden = false; document.body.classList.add('lb-open'); requestAnimationFrame(() => box.classList.add('on')); box.querySelector('.lb-close').focus(); };
     const close = () => { box.classList.remove('on'); document.body.classList.remove('lb-open'); setTimeout(() => { box.hidden = true; img.src = ''; }, 200); opener && opener.focus(); };
     links.forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); open(n); }));
+    document.querySelectorAll('a[data-lb-ref]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const orig = document.querySelectorAll('.reel-track a[data-lightbox]')[+a.dataset.lbRef];
+      const n = links.indexOf(orig);
+      if (n > -1) open(n);
+    }));
     box.querySelector('.lb-close').addEventListener('click', close);
     box.querySelector('.lb-prev').addEventListener('click', (e) => { e.stopPropagation(); show(i - 1); });
     box.querySelector('.lb-next').addEventListener('click', (e) => { e.stopPropagation(); show(i + 1); });
