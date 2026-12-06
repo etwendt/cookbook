@@ -14,7 +14,8 @@ const hen = fs.readFileSync(path.join(ROOT, 'assets/hen.svg'), 'utf8');
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Keep the last two words together so headings and paragraphs never end on an orphan.
 // (Skipped when the last two words are too long to fit together on a phone.)
-const widont = (s = '') => esc(s).replace(/(\S+)\s+(\S+)\s*$/, (m, a, b) => (a.length + b.length <= 16 ? `${a}&nbsp;${b}` : `${a} ${b}`));
+// Joins the last two words so a line never ends on one orphan word. Skipped for two-word text, where it would make the whole title unbreakable on phones.
+const widont = (s = '') => esc(s).replace(/(\S+)\s+(\S+)\s*$/, (m, a, b, i) => (i > 0 && a.length + b.length <= 16 ? `${a}&nbsp;${b}` : `${a} ${b}`));
 // Inline formatting for editors: **bold** and [text](url). Off-site links open in a new tab.
 const inline = (s = '') => widont(s)
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -262,7 +263,7 @@ ${header(false)}
       <div>
         <p class="eyebrow">${esc(r.category)}</p>
         <h1>${widont(r.title)}</h1>
-        <p class="rc-from">From the kitchen of ${widont(r.from || 'Loretta Wendt')}</p>
+        <p class="rc-from">${widont(`From the kitchen of ${r.from || 'Loretta Wendt'}`)}</p>
         ${r.source ? `<p class="rc-source">${inline(r.source)}</p>` : ''}
       </div>
       <div class="rc-tools">

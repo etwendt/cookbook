@@ -11,23 +11,30 @@
         "1 stick melted butter",
         "2 tablespoons sugar"
       ],
-      "steps": []
+      "steps": [
+        "Crush graham crackers. Mix with melted butter & sugar.",
+        "Press into a 9x13 pan. Bake at 350 for 10 minutes. Let cool."
+      ]
     },
     {
       "name": "",
       "ingredients": [
         "1 package soft cream cheese",
+        "2 tablespoons milk",
         "1/2 cup powdered sugar",
         "8 oz Cool Whip",
-        "1 can blueberries",
+        "1 can blueberry pie filling",
         "Walnuts"
       ],
       "steps": [
-        "Beat cream cheese with milk.",
-        "Sprinkle walnuts over top."
+        "Beat cream cheese with milk & powdered sugar. Fold in Cool Whip.",
+        "Spread over cooled crust.",
+        "Spread blueberry pie filling on top.",
+        "Sprinkle walnuts over top. Chill before serving."
       ]
     }
   ],
+  "notes": "Her card lists the ingredients plus “beat w/milk” and “sprinkle walnuts over top.” The rest of the steps, the 2 tablespoons of milk, the pan size and the bake time come from similar recipes.",
   "originals": [
     {
       "image": "/images/recipes/blueberry-dessert-card.jpg",
