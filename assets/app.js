@@ -87,8 +87,39 @@ if (form) {
       } catch (e) {}
     });
   });
-  form.addEventListener('submit', () => {
-    const b = document.getElementById('share-submit');
-    b.disabled = true; b.textContent = 'Sending…';
+  // Photo / paste toggle
+  form.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => {
+    form.querySelectorAll('.mode-btn').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+    form.querySelectorAll('.mode-panel').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.mode; });
+    if (b.dataset.mode === 'paste') form.querySelector('textarea[name="recipeText"]').focus();
+  }));
+
+  const status = document.getElementById('share-status');
+  const btn = document.getElementById('share-submit');
+  const fail = (msg) => { status.textContent = msg; status.hidden = false; status.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.hidden = true;
+    const fd = new FormData(form);
+    const hasPhoto = ['photo1', 'photo2', 'photo3'].some((n) => { const f = fd.get(n); return f && f.size; });
+    const hasText = String(fd.get('recipeText') || '').trim().length > 0;
+    if (!String(fd.get('name') || '').trim()) return fail('Add your name so Eric knows who sent it.');
+    if (!String(fd.get('recipe') || '').trim()) return fail('Tell us what the recipe is called.');
+    if (!hasPhoto && !hasText) return fail('Add a photo of the recipe or paste it in.');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      for (const n of ['photo1', 'photo2', 'photo3']) {
+        const f = fd.get(n); fd.delete(n);
+        if (f && f.size) { const small = await shrink(f); fd.append(n, small, small.name); }
+      }
+      const r = await fetch('/.netlify/functions/share-recipe', { method: 'POST', body: fd });
+      if (!r.ok) throw new Error(r.status);
+      // Keep a backup copy in Netlify Forms too.
+      try { await fetch('/', { method: 'POST', body: fd }); } catch (err) {}
+      window.location.href = '/share/thanks/';
+    } catch (err) {
+      fail('That didn’t send. Check your connection and try again.');
+      btn.disabled = false; btn.textContent = 'Send it to Eric';
+    }
   });
 }

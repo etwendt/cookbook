@@ -284,7 +284,7 @@ ${header(false)}
         <p class="share-intro">Found one of her recipes? Take a photo of it and send it in. It comes to Eric first, and he’ll add it to the cookbook. Nothing posts&nbsp;automatically.</p>
       </div>
     </div>
-    <form name="share-recipe" method="POST" action="/share/thanks/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" id="share-form">
+    <form name="share-recipe" method="POST" action="/share/thanks/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" id="share-form" novalidate>
       <input type="hidden" name="form-name" value="share-recipe">
       <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="field-grid">
@@ -293,20 +293,37 @@ ${header(false)}
         <label class="field full"><span>What’s the recipe?</span><input name="recipe" required placeholder="Like “Mom’s potato salad”"></label>
       </div>
       <fieldset class="photos">
-        <legend>Photos of the recipe</legend>
-        <p class="hint">Up to three. The card, the back of the card, a cookbook page with her notes. Big photos get shrunk automatically.</p>
-        <div class="photo-slots">
-          ${[1, 2, 3].map((n) => `
-          <label class="slot">
-            <input type="file" name="photo${n}" accept="image/*"${n === 1 ? ' required' : ''}>
-            <span class="slot-empty"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="13" width="36" height="26" rx="4" fill="#fffaf0" stroke="#3b2614" stroke-width="2.5"/><path d="M17 13l3-5h8l3 5" fill="none" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="#d9a441" stroke="#3b2614" stroke-width="2.5"/></svg><b>${n === 1 ? 'Add a photo' : 'Add another'}</b></span>
-            <img class="slot-preview" alt="" hidden>
-          </label>`).join('')}
+        <legend>The recipe</legend>
+        <p class="hint">Add photos, paste the recipe, or both. Whatever’s easiest.</p>
+        <div class="mode" role="tablist" aria-label="How to share it">
+          <button type="button" class="mode-btn is-on" data-mode="photo" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            Snap a photo</button>
+          <button type="button" class="mode-btn" data-mode="paste" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Type or paste it</button>
+        </div>
+        <div class="mode-panel" data-panel="photo">
+          <p class="hint">Up to three. The card, the back of the card, a cookbook page with her notes. Big photos get shrunk automatically.</p>
+          <div class="photo-slots">
+            ${[1, 2, 3].map((n) => `
+            <label class="slot">
+              <input type="file" name="photo${n}" accept="image/*">
+              <span class="slot-empty"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="13" width="36" height="26" rx="4" fill="#fffaf0" stroke="#3b2614" stroke-width="2.5"/><path d="M17 13l3-5h8l3 5" fill="none" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="#d9a441" stroke="#3b2614" stroke-width="2.5"/></svg><b>${n === 1 ? 'Add a photo' : 'Add another'}</b></span>
+              <img class="slot-preview" alt="" hidden>
+            </label>`).join('')}
+          </div>
+        </div>
+        <div class="mode-panel" data-panel="paste" hidden>
+          <label class="field full"><span class="sr">Recipe text</span>
+            <textarea name="recipeText" rows="12" class="lined" placeholder="2 cups sugar&#10;2 cups flour&#10;2 eggs&#10;&#10;Put drained peaches in 9x13 pan..."></textarea>
+          </label>
+          <p class="hint">Ingredients and directions, just like she wrote them. Typos and all is fine.</p>
         </div>
       </fieldset>
       <label class="field full"><span>Anything else? <em>(optional)</em></span><textarea name="notes" rows="4" placeholder="Where you found it, when she made it, what you remember about it"></textarea></label>
+      <p class="form-status" id="share-status" role="alert" hidden></p>
       <button class="btn" type="submit" id="share-submit">Send it to Eric</button>
-      <p class="form-status" id="share-status" role="status"></p>
     </form>
   </article>
 </main>
