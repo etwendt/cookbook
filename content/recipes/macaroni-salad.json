@@ -1,0 +1,30 @@
+{
+  "title": "Macaroni Salad",
+  "category": "Salads",
+  "from": "Loretta Wendt",
+  "source": "From Christina’s photos of her recipes",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "macaroni",
+        "cucumbers",
+        "radishes",
+        "tomatoes",
+        "ham",
+        "cheese",
+        "celery",
+        "onion",
+        "salad dressing"
+      ],
+      "steps": []
+    }
+  ],
+  "notes": "Her card just says “Salad” and lists what goes in, with no amounts.",
+  "originals": [
+    {
+      "image": "/images/recipes/salad-card.jpg",
+      "caption": "Her recipe card"
+    }
+  ]
+}

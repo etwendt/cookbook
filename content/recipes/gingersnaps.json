@@ -1,0 +1,33 @@
+{
+  "title": "Gingersnaps",
+  "category": "Desserts",
+  "from": "Loretta Wendt",
+  "source": "From Christina’s photos of her recipes",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 1/2 cups shortening",
+        "2 cups sugar",
+        "2 eggs",
+        "1/2 cup light molasses",
+        "4 cups flour",
+        "4 teaspoons baking soda",
+        "1 teaspoon salt",
+        "2 teaspoons ginger",
+        "2 teaspoons cinnamon"
+      ],
+      "steps": [
+        "Make in balls, roll in sugar.",
+        "Bake at 350° for 10 to 12 minutes."
+      ]
+    }
+  ],
+  "notes": "Makes 6 to 7 dozen.",
+  "originals": [
+    {
+      "image": "/images/recipes/gingersnaps-banana-bars-envelope.jpg",
+      "caption": "Written on the back of a bank envelope (top half)"
+    }
+  ]
+}

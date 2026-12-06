@@ -54,6 +54,8 @@ const icons = {
   Desserts: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 28h36l-3 10H9z" fill="#d9a441" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 28c2-10 10-16 18-16s16 6 18 16z" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22l4 3M22 18l2 4M30 20l-2 4M36 24l-4 2" stroke="#b5532a" stroke-width="2.5" stroke-linecap="round"/></svg>',
   Breads: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="17" ry="9" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><path d="M8 26c0-8 7-13 16-13s16 5 16 13" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5"/><path d="M15 20c3 2 5 2 8 0M25 19c3 2 5 2 8 0" stroke="#b5532a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
   Drinks: '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="steam" d="M18 6c-3 3 3 5 0 8M26 6c-3 3 3 5 0 8" stroke="#8a5a1c" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M9 18h26v14a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8z" fill="#b5532a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 22h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#3b2614" stroke-width="2.5"/><path d="M13 24h18" stroke="#f6ecd6" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+  Salads: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 20c2-5 6-7 9-5 2-4 8-4 10 0 3-2 7 0 7 5" fill="#7da35a" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="19" cy="20" r="3" fill="#c0392b" stroke="#3b2614" stroke-width="2"/><path d="M6 22h36c0 10-8 17-18 17S6 32 6 22z" fill="#f1c27d" stroke="#3b2614" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  Sides: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="17" width="34" height="20" rx="4" fill="#e7b46a" stroke="#3b2614" stroke-width="2.5"/><path d="M11 21c4 2 8-2 13 0s9-2 13 0" stroke="#b5532a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M4 22h4M40 22h4" stroke="#3b2614" stroke-width="2.5" stroke-linecap="round"/></svg>',
   default: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="27" rx="12" ry="15" fill="#fbf5e6" stroke="#3b2614" stroke-width="2.5"/><ellipse cx="20" cy="22" rx="3" ry="5" fill="#fff" opacity=".8"/></svg>',
 };
 const icon = (c) => icons[c] || icons.default;
@@ -205,19 +207,19 @@ const recipePage = (r) => {
   const sections = r.sections.map((s, si) => `
     <div class="part reveal">
       ${s.name ? `<h2 class="part-name"><span>${widont(s.name)}</span></h2>` : ''}
-      <div class="part-grid">
+      <div class="part-grid${(s.steps || []).length ? '' : ' no-steps'}">
         <div class="ingredients">
           <h3>Ingredients</h3>
           <ul>
             ${(s.ingredients || []).map((ing, i) => `<li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span class="txt">${inline(ing)}</span></label></li>`).join('')}
           </ul>
         </div>
-        <div class="steps">
+        ${(s.steps || []).length ? `<div class="steps">
           <h3>Directions</h3>
           <ol>
             ${(s.steps || []).map((st) => `<li tabindex="0">${inline(st)}</li>`).join('')}
           </ol>
-        </div>
+        </div>` : ''}
       </div>
     </div>`).join('');
 

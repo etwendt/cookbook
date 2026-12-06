@@ -1,0 +1,35 @@
+{
+  "title": "Banana Bread",
+  "category": "Breads",
+  "from": "Loretta Wendt",
+  "source": "From Christina’s photos of her recipes",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "2 1/2 cups flour",
+        "1 cup sugar",
+        "3 1/2 teaspoons baking powder",
+        "1 teaspoon salt",
+        "3 tablespoons oil",
+        "3/4 cup milk",
+        "1 egg",
+        "1 cup mashed banana",
+        "1 cup nuts",
+        "1/2 cup brown sugar, to sprinkle"
+      ],
+      "steps": [
+        "Sprinkle the brown sugar on top.",
+        "Bake at 350 for 55 to 65 minutes.",
+        "Makes 2 pans."
+      ]
+    }
+  ],
+  "notes": "She wrote that she used 1 cup wheat flour instead.",
+  "originals": [
+    {
+      "image": "/images/recipes/recipe-sheet.jpg",
+      "caption": "Her recipe sheet (bottom right)"
+    }
+  ]
+}

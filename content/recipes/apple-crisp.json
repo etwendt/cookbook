@@ -1,0 +1,34 @@
+{
+  "title": "Apple Crisp",
+  "category": "Desserts",
+  "from": "Loretta Wendt",
+  "source": "From Christina’s photos of her recipes",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 cup flour",
+        "1 cup oatmeal",
+        "1 cup brown sugar",
+        "1/2 teaspoon baking powder",
+        "1/2 cup butter, melted",
+        "apples",
+        "cinnamon",
+        "sugar"
+      ],
+      "steps": [
+        "Mix.",
+        "Put on a layer of apples.",
+        "Sprinkle cinnamon and sugar.",
+        "Bake at 350 for 1 hour."
+      ]
+    }
+  ],
+  "notes": "",
+  "originals": [
+    {
+      "image": "/images/recipes/recipe-sheet.jpg",
+      "caption": "Her recipe sheet (middle left)"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Pineapple Casserole",
+  "category": "Sides",
+  "from": "Loretta Wendt",
+  "source": "From Christina’s photos of her recipes",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "1 cup sugar",
+        "6 tablespoons flour",
+        "1 large can pineapple tidbits (keep juice)",
+        "2 cups shredded cheese",
+        "1 stick butter",
+        "1 cup Ritz cracker crumbs",
+        "6 tablespoons pineapple juice"
+      ],
+      "steps": [
+        "Pour in 8x8 pan.",
+        "Melt 1 stick butter.",
+        "Add 1 cup Ritz cracker crumbs.",
+        "Mix in 6 tablespoons pineapple juice.",
+        "Bake at 350 for 25 minutes."
+      ]
+    }
+  ],
+  "notes": "Side dish for ham.",
+  "originals": [
+    {
+      "image": "/images/recipes/pineapple-casserole-card.jpg",
+      "caption": "Her recipe card"
+    }
+  ]
+}

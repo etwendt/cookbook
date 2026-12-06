@@ -262,3 +262,5 @@ textarea.lined::placeholder{color:#a89c88}
 .card-photo{transition:transform .35s}
 .dish-photo{width:min(560px,100%);margin:34px auto 6px}
 .dish-photo img{max-height:420px;object-fit:cover}
+.part-grid.no-steps{grid-template-columns:1fr}
+.part-grid.no-steps ul{columns:2 220px;column-gap:40px}
