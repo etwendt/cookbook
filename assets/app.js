@@ -316,6 +316,24 @@ const Radio = (() => {
   return { bind };
 })();
 
+// ---------- Smooth jumps that clear the sticky header ----------
+const jumpTo = (el, smooth = true) => {
+  if (!el) return;
+  const bar = document.querySelector('.topbar');
+  const y = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight + 12 : 0);
+  const start = window.scrollY, dist = y - start, t0 = performance.now();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!smooth || reduce || Math.abs(dist) < 4) return window.scrollTo(0, y);
+  const dur = Math.min(900, 300 + Math.abs(dist) / 6);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const tick = (now) => {
+    const t = Math.min(1, (now - t0) / dur);
+    window.scrollTo(0, start + dist * ease(t));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
 // ---------- Page swaps ----------
 // Internal links load the next page's <main> in place so the radio keeps playing.
 const swapIn = (html, url, push) => {
@@ -330,7 +348,8 @@ const swapIn = (html, url, push) => {
   if (push) history.pushState({}, '', url);
   const hash = new URL(url, location.href).hash;
   const target = hash && document.getElementById(hash.slice(1));
-  if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
+  if (target) requestAnimationFrame(() => jumpTo(target, false));
   initPage();
   Radio.bind(document);
   return true;
@@ -355,9 +374,12 @@ document.addEventListener('click', (e) => {
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin) return;
   if (/\.(jpe?g|png|gif|webp|pdf|xml|txt)$/i.test(u.pathname)) return;
-  // Same page, just a #jump: let the browser scroll.
-  if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
   e.preventDefault();
+  // Same page, just a #jump: scroll there ourselves.
+  if (u.pathname === location.pathname && u.hash) {
+    const t = document.getElementById(u.hash.slice(1));
+    if (t) { history.pushState({}, '', u.pathname + u.search + u.hash); jumpTo(t); return; }
+  }
   goTo(u.href);
 });
 window.addEventListener('popstate', () => goTo(location.href, false));

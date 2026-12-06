@@ -7,7 +7,7 @@
   --body:'Lora', Georgia, serif; --hand:'Caveat', 'Comic Sans MS', cursive;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-padding-top:90px}
 body{margin:0;color:var(--ink);font:400 18px/1.65 var(--body);
   background-color:var(--cream);
   background-image:

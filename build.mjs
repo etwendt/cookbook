@@ -113,7 +113,7 @@ const header = (home) => `
     <a class="brand" href="/"><span class="brand-hen" aria-hidden="true">${hen}</span><span>${esc(site.siteTitle)}</span></a>
     <div class="nav-links">
       <a href="/#recipes">Recipes</a>
-      <a href="/#radio">Her Album</a>
+      <a href="/#radio">Her Music</a>
       <a href="/#loretta">About Loretta</a>
       <a class="nav-share" href="/share/">Share a recipe</a>
     </div>
