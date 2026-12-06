@@ -112,10 +112,14 @@ if (form) {
         const f = fd.get(n); fd.delete(n);
         if (f && f.size) { const small = await shrink(f); fd.append(n, small, small.name); }
       }
-      const r = await fetch('/.netlify/functions/share-recipe', { method: 'POST', body: fd });
-      if (!r.ok) throw new Error(r.status);
-      // Keep a backup copy in Netlify Forms too.
-      try { await fetch('/', { method: 'POST', body: fd }); } catch (err) {}
+      // Styled email to Eric (Resend) plus a backup copy in Netlify Forms.
+      // Either one landing counts, so a submission is never lost.
+      const [mail, backup] = await Promise.allSettled([
+        fetch('/.netlify/functions/share-recipe', { method: 'POST', body: fd }),
+        fetch('/', { method: 'POST', body: fd }),
+      ]);
+      const ok = (x) => x.status === 'fulfilled' && x.value.ok;
+      if (!ok(mail) && !ok(backup)) throw new Error('both failed');
       window.location.href = '/share/thanks/';
     } catch (err) {
       fail('That didn’t send. Check your connection and try again.');
