@@ -385,7 +385,7 @@ ${header(false)}
       <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="field-grid">
         <label class="field"><span>Your name</span><input name="name" required autocomplete="name"></label>
-        <label class="field"><span>Your email <em>(optional, so we can tell you when it’s up)</em></span><input name="email" type="email" autocomplete="email"></label>
+        <label class="field"><span>Your email <em>(optional)</em></span><input name="email" type="email" autocomplete="email"></label>
         <label class="field full"><span>What’s the recipe?</span><input name="recipe" required placeholder="Like “Mom’s potato salad”"></label>
       </div>
       <fieldset class="photos">
