@@ -1,0 +1,28 @@
+{
+  "title": "Shepherd’s Pie",
+  "category": "Main Dishes",
+  "from": "Loretta Wendt",
+  "source": "Shared by Lisa",
+  "sections": [
+    {
+      "name": "",
+      "ingredients": [
+        "hamburger",
+        "seasonings",
+        "1 can tomato soup or tomato sauce",
+        "1 can green beans or peas",
+        "mashed potatoes",
+        "cheddar cheese"
+      ],
+      "steps": [
+        "Fry the hamburger with seasonings.",
+        "When it’s done, add the tomato soup as is, with no added liquid, or the tomato sauce.",
+        "Add the green beans, mix together, and smooth it out.",
+        "Add the mashed potatoes and smooth them out.",
+        "Add the cheese and bake."
+      ]
+    }
+  ],
+  "notes": "Lisa doesn’t have specific amounts.",
+  "originals": []
+}
