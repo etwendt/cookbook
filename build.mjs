@@ -358,7 +358,7 @@ ${header(false)}
       ${r.photo.caption ? `<figcaption>${widont(r.photo.caption)}</figcaption>` : ''}
     </figure>` : ''}
     ${sections}
-    ${r.notes ? `<aside class="notes reveal"><h3>Notes</h3><p>${inline(r.notes)}</p></aside>` : ''}
+    ${r.notes ? `<aside class="notes reveal"><h3>Notes</h3>${r.notes.split(/\n\s*\n/).map((n) => `<p>${inline(n.trim())}</p>`).join('')}</aside>` : ''}
   </article>
   ${r.originals.length ? `
   <section class="originals">
