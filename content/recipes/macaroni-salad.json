@@ -15,12 +15,17 @@
         "cheese",
         "celery",
         "onion",
-        "salad dressing"
+        "salad dressing",
+        "onion powder",
+        "garlic salt",
+        "garlic powder",
+        "celery salt",
+        "black pepper"
       ],
       "steps": []
     }
   ],
-  "notes": "Her card just says “Salad” and lists what goes in, with no amounts.",
+  "notes": "Her card just says “Salad” and lists what goes in, with no amounts.\n\n**From Lisa:** Onion powder, garlic salt, garlic powder, celery salt, and black pepper were her main spices. No measurements, so season to taste.",
   "originals": [
     {
       "image": "/images/recipes/salad-card.jpg",
